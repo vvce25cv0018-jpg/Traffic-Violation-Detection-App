@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Highway Lane Discipline{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/traffic-animation.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/evidence.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/lane-guide.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/osd.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/bill.css') }}">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">NH</span><span><strong>NH / LANE</strong><small>DISCIPLINE CONTROL</small></span></a>
+    <div class="prototype-badge">ACADEMIC PROTOTYPE</div>
+    <nav>
+      <p class="nav-label">Operations</p>
+      <a class="nav-link {% if active == 'dashboard' %}active{% endif %}" href="{{ url_for('index') }}"><span>01</span> Command dashboard</a>
+      <a class="nav-link {% if active == 'monitoring' %}active{% endif %}" href="{{ url_for('monitoring') }}"><span>02</span> Live monitoring</a>
+      <a class="nav-link {% if active == 'violations' %}active{% endif %}" href="{{ url_for('violations') }}"><span>03</span> Violation records</a>
+      <a class="nav-link {% if active == 'evidence' %}active{% endif %}" href="{{ url_for('evidence', violation_id='V001') }}"><span>04</span> Evidence archive</a>
+      <p class="nav-label">Authorized point</p>
+      <a class="nav-link {% if active == 'toll' %}active{% endif %}" href="{{ url_for('toll_point') }}"><span>05</span> Toll-point lookup</a>
+      <a class="nav-link {% if active == 'records' %}active{% endif %}" href="{{ url_for('vehicle_record') }}"><span>06</span> Vehicle records</a>
+      <a class="nav-link {% if active == 'osd' %}active{% endif %}" href="{{ url_for('overtaking_sight_distance') }}"><span>07</span> Overtaking sight distance</a>
+      <a class="nav-link {% if active == 'lane_guide' %}active{% endif %}" href="{{ url_for('lane_use_guide') }}"><span>08</span> Lane-use guide</a>
+    </nav>
+    <div class="sidebar-foot"><span class="status-dot"></span><span>Simulation mode<br><small>Local data source</small></span></div>
+  </aside>
+  <main class="shell" data-live-page="{{ active }}">
+    <header class="topbar"><div><span class="eyebrow">NATIONAL HIGHWAY / MONITORING NETWORK</span><span class="system-state"><i></i> SYSTEM ONLINE</span></div><div class="top-meta"><span>{{ now }}</span><span class="clock" data-live-clock></span></div></header>
+    {% block content %}{% endblock %}
+    <footer class="footer"><strong>ACADEMIC PROTOTYPE</strong> &nbsp; Conceptual system only. Not connected to government toll infrastructure and not authorized to issue penalties.</footer>
+  </main>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

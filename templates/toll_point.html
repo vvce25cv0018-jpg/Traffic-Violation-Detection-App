@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Authorized Toll Point | NH Lane{% endblock %}
+{% block content %}
+<section class="page-heading compact">
+  <div><span class="eyebrow">NEXT AUTHORIZED TOLL POINT / SIMULATION</span><h1>Settlement lookup</h1><p class="lede">Every identified vehicle receives a toll challan; a lane-indiscipline fine is added only when a violation is confirmed.</p></div>
+  <span class="proposed-label">GENERATED / SIMULATED CHALLAN</span>
+</section>
+<section class="toll-layout">
+  <div class="panel lookup-panel">
+    <span class="eyebrow">HSRP / ANPR IDENTIFICATION</span><h2>Enter registration number</h2>
+    <form method="get"><label for="registration">Vehicle registration</label><div class="input-row"><input id="registration" name="registration" value="{{ registration }}" placeholder="KA-XX-1234" required><button class="button dark" type="submit">Check record <b>-&gt;</b></button></div></form>
+    <div class="workflow"><span class="done">Vehicle identified</span><i>-&gt;</i><span class="done">Record retrieved</span><i>-&gt;</i><span>Challan generated</span></div>
+  </div>
+  <div class="panel settlement-panel">
+    <span class="eyebrow">TOLL-POINT WORKFLOW</span>
+    {% if registration and records %}
+      <h2>Challan generated</h2>
+      {% if cleared %}<div class="disclaimer-band"><strong>Demo payment complete</strong><span>The fine was marked cleared using {{ payment_method }} in this prototype. FASTag was simulated; no real payment was processed.</span></div>{% endif %}
+      {% for record in records %}
+        <div class="settlement-card">
+          <div class="settlement-header"><span class="plate large-plate">{{ record.registration_number }}</span><span class="status {% if record.challan_status == 'CLEARED' %}good{% else %}warning{% endif %}">{{ record.display_toll_status }}</span></div>
+          <div class="settlement-grid">
+            <div><span>Vehicle</span><strong>{{ record.registration_number }}</strong></div><div><span>Violation ID</span><strong>{{ record.violation_id }}</strong></div><div><span>Lane movement</span><strong>L{{ record.previous_lane }} -&gt; L{{ record.current_lane }}<small class="block-muted">{{ lane_definition(record.current_lane).designation }}</small></strong></div><div><span>Location</span><strong>{{ record.monitoring_point }}</strong></div><div><span>Lane violations</span><strong>{{ records|length }}</strong></div><div><span>Penalty amount</span><strong>INR {{ record.total_penalty }}</strong></div>
+          </div>
+          <p><strong>VIOLATION CHARGE:</strong> INR {{ record.total_penalty }} &middot; Toll challan {{ record.settlement_challan_status }}</p>
+          {% if record.challan_status == 'GENERATED' %}
+            <form class="fine-payment-form" method="post" action="{{ url_for('clear_toll_challan', violation_id=record.violation_id) }}">
+              <p class="payment-demo-note">FASTag payment · prototype simulation only. No real toll account is charged.</p>
+              <button class="button secondary" type="submit">Pay fine with FASTag</button>
+            </form>
+          {% else %}
+            <span class="status good">FINE CLEARED</span>
+            {% if record.payment_receipt %}<a class="button secondary bill-link" href="{{ url_for('bill', violation_id=record.violation_id) }}">Generate bill / print</a>{% endif %}
+          {% endif %}
+          <a class="evidence-link" href="{{ url_for('evidence', violation_id=record.violation_id) }}">Evidence available -&gt;</a>
+        </div>
+      {% endfor %}
+      <div class="penalty-box"><span>Total challan &middot; {{ challan.status }}</span><strong>INR {{ challan.total }}</strong><small>Toll charge: INR {{ challan.toll_charge }} &middot; Violation charge: INR {{ challan.violation_charge }} &middot; Vehicle: {{ registration }}</small></div>
+    {% elif registration %}
+      <h2>No vehicle record</h2><p>No identified vehicle record was found for <strong>{{ registration }}</strong> in this local demonstration database, so no toll challan was generated.</p>
+    {% else %}
+      <div class="toll-empty"><strong>Awaiting registration</strong><p>The lookup result will appear here after a simulated HSRP/ANPR match.</p></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

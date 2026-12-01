@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Lane-use Guide | NH Lane{% endblock %}
+{% block content %}
+<section class="page-heading compact">
+  <div>
+    <span class="eyebrow">REFERENCE / FOUR-LANE MODEL</span>
+    <h1>Lane-use<br><em>guide</em></h1>
+    <p class="lede">The software's illustrative lane-use model, based on the lane chart supplied for this prototype.</p>
+  </div>
+  <span class="proposed-label">PROTOTYPE REFERENCE</span>
+</section>
+
+<div class="lane-guide-notice" role="note">
+  <strong>Not verified government guidance</strong>
+  <span>This user-provided lane model is for demonstration only. The simulator uses it for lane labels and illustrative movement states, but it cannot establish real-world compliance. Actual permitted lane use depends on applicable rules, road design, signs, and authorized directions.</span>
+</div>
+
+<section class="panel lane-guide-panel" aria-labelledby="lane-guide-title">
+  <div class="lane-guide-heading">
+    <div><span class="eyebrow">ILLUSTRATIVE ASSIGNMENTS</span><h2 id="lane-guide-title">Lane positions and intended use</h2></div>
+    <span class="lane-guide-count">4-LANE MODEL</span>
+  </div>
+  <div class="lane-guide-table-wrap">
+    <table class="lane-guide-table">
+      <thead>
+        <tr>
+          <th scope="col">Lane position</th>
+          <th scope="col">Standard designation</th>
+          <th scope="col">Vehicle types and prototype notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lane in lane_definitions %}
+        <tr>
+          <th scope="row"><span class="lane-number">Lane {{ lane.number }}</span>{% if lane.position %}<span class="lane-side">({{ lane.position }})</span>{% endif %}</th>
+          <td><strong>{{ lane.designation }}</strong></td>
+          <td><strong>{{ lane.vehicle_types }}.</strong> {{ lane.prototype_use }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="lane-guide-footnote">Lane labels here follow the supplied four-lane chart. The displayed traffic feed remains simulated; this guide does not establish the real-time or legally required lane for any particular vehicle.</p>
+</section>
+
+<section class="panel lane-guide-osd" aria-labelledby="lane-guide-osd-title">
+  <span class="eyebrow">ROAD DESIGN REFERENCE / PLAIN TERRAIN</span>
+  <h2 id="lane-guide-osd-title">Overtaking sight distance</h2>
+  <p>The supplied two-lane highway reference lists safe OSD values by design speed: 165 m at 40 km/h, 235 m at 50 km/h, 300 m at 60 km/h, 340 m at 65 km/h, 470 m at 80 km/h, and 640 m at 100 km/h. A value for 120 km/h is not provided. OSD is a road-design sight-distance reference, not a lane-use rule or an enforcement input.</p>
+  <a class="button secondary" href="{{ url_for('overtaking_sight_distance') }}">View plain-terrain OSD reference <b>→</b></a>
+</section>
+{% endblock %}

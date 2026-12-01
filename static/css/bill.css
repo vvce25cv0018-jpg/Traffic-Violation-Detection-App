@@ -1,0 +1,185 @@
+.bill-page {
+  max-width: 860px;
+  margin: 42px auto;
+  padding: 38px;
+  border: 1px solid var(--line);
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.bill-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  padding-bottom: 24px;
+  border-bottom: 2px solid var(--teal-dark);
+}
+
+.bill-header h1 {
+  margin: 8px 0;
+  font: 700 40px/1 'Barlow Condensed', sans-serif;
+  text-transform: uppercase;
+}
+
+.bill-prototype-warning {
+  margin: 0;
+  color: var(--red);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .1em;
+}
+
+.bill-brand {
+  max-width: 240px;
+  text-align: right;
+}
+
+.bill-brand strong,
+.bill-brand span,
+.bill-footer strong,
+.bill-footer span {
+  display: block;
+}
+
+.bill-brand strong,
+.bill-footer strong {
+  color: var(--teal-dark);
+  font: 600 20px 'Barlow Condensed', sans-serif;
+}
+
+.bill-brand span,
+.bill-footer span {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.bill-total {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 28px 0;
+  padding: 22px;
+  background: #edf5f1;
+  text-align: center;
+}
+
+.bill-total span {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.bill-total strong {
+  margin: 4px 0;
+  color: var(--teal-dark);
+  font: 700 48px/1 'Barlow Condensed', sans-serif;
+}
+
+.bill-total small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.bill-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+
+.bill-details div {
+  min-height: 76px;
+  padding: 14px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.bill-details dt {
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.bill-details dd {
+  margin: 7px 0 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bill-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.bill-footer p {
+  max-width: 390px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.bill-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+@media (max-width: 650px) {
+  .bill-page {
+    margin: 20px 0;
+    padding: 20px;
+  }
+
+  .bill-header,
+  .bill-footer {
+    flex-direction: column;
+  }
+
+  .bill-brand {
+    text-align: left;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 16mm;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .sidebar,
+  .topbar,
+  .footer,
+  .bill-actions {
+    display: none !important;
+  }
+
+  .shell {
+    margin: 0;
+    padding: 0;
+  }
+
+  .bill-page {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+}

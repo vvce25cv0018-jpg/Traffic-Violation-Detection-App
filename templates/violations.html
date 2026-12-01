@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Violation Records | NH Lane{% endblock %}
+{% block content %}
+<div class="violations-page">
+	<section class="page-heading violations-heading">
+		<div>
+			<span class="eyebrow">ENFORCEMENT REVIEW / EVIDENCE BOARD</span>
+			<h1>Violation evidence</h1>
+			<p class="lede">Review each vehicle, recorded violation, pictorial proof and payable amount before settlement.</p>
+		</div>
+		<div class="record-count"><strong>{{ violations|length }}</strong><span>violation record{{ 's' if violations|length != 1 }}</span></div>
+	</section>
+
+	<section class="record-summary" aria-label="Violation record summary">
+		<div><span class="eyebrow">LANE VIOLATIONS</span><strong>{{ violations|selectattr('violation_status', 'equalto', 'LANE DISCIPLINE VIOLATION')|list|length }}</strong><small>Lane use or lane retention</small></div>
+		<div><span class="eyebrow">OVERTAKING ACTIONS</span><strong>{{ violations|selectattr('violation_status', 'equalto', 'OVERTAKING VIOLATION')|list|length }}</strong><small>Unsafe overtaking observations</small></div>
+		<div><span class="eyebrow">OSD VIOLATIONS</span><strong>{{ violations|selectattr('violation_status', 'equalto', 'OVERTAKING SIGHT DISTANCE VIOLATION')|list|length }}</strong><small>Sight distance time exceeded</small></div>
+	</section>
+	{% if cleared %}<div class="disclaimer-band"><strong>Demo payment complete</strong><span>The fine was marked cleared using {{ payment_method }} in this prototype. FASTag was simulated; no real payment was processed.</span></div>{% endif %}
+
+	<div class="panel table-panel">
+		<div class="table-tools">
+			<div><span class="eyebrow">VISUAL REVIEW QUEUE</span><h2>Recorded violations</h2></div>
+			<label class="search-label"><span>Search records</span><input class="search" type="search" placeholder="Registration or point" data-filter></label>
+		</div>
+		<div class="violation-card-grid">
+			{% for violation in violations %}
+			{% set osd_evidence = osd_evidence_by_violation.get(violation.violation_id) %}
+			<article class="violation-review-card" data-row>
+				<div class="violation-card-image">
+					<img src="{{ violation.evidence_reference }}" alt="Pictorial evidence for {{ violation.registration_number }}">
+					<span class="image-record-id">{{ violation.violation_id }}</span>
+					<span class="image-plate">{{ violation.registration_number }}</span>
+				</div>
+				<div class="violation-card-body">
+					<div class="violation-card-heading">
+						<div>
+							<span class="eyebrow">{{ violation.vehicle_type }} / {{ violation.monitoring_point }}</span>
+							<h2>{{ violation.registration_number }}</h2>
+						</div>
+						<span class="status warning">{{ violation.challan_status }}</span>
+					</div>
+					<div class="violation-kind">
+						<span>Violation</span>
+						<strong>{{ violation.violation_status }}</strong>
+					</div>
+					<p class="violation-description">{{ violation.violation_description }}</p>
+					<div class="vehicle-movement">
+						<div><span>Lane movement</span><strong>L{{ violation.previous_lane }} → L{{ violation.current_lane }}</strong></div>
+						{% if osd_evidence %}
+						<div><span>Vehicle passed</span><strong>{{ osd_evidence.overtaken_vehicle_type }} / {{ osd_evidence.overtaken_vehicle_registration }}</strong></div>
+						{% else %}
+						<div><span>Camera</span><strong>{{ violation.camera_id }}</strong></div>
+						{% endif %}
+					</div>
+					<div class="violation-payment">
+						<div><span>Toll charge</span><strong>₹{{ violation.toll_amount }}</strong></div>
+						<div><span>Violation fine</span><strong>₹{{ violation.fine_amount }}</strong></div>
+						<div class="payable"><span>Total payable</span><strong>₹{{ violation.payable_amount }}</strong></div>
+					</div>
+					<div class="violation-card-actions">
+						<a class="button dark" href="{{ url_for('evidence', violation_id=violation.violation_id) }}">Review proof <b>→</b></a>
+						{% if violation.challan_status == 'GENERATED' %}
+						<form class="fine-payment-form" method="post" action="{{ url_for('clear_violation_challan', violation_id=violation.violation_id) }}">
+							<p class="payment-demo-note">FASTag payment · prototype simulation only. No real toll account is charged.</p>
+							<button class="button secondary" type="submit">Pay fine with FASTag</button>
+						</form>
+						{% else %}
+						<span class="status good">FINE CLEARED</span>
+						{% if payment_receipts.get(violation.violation_id) %}
+						<a class="button secondary bill-link" href="{{ url_for('bill', violation_id=violation.violation_id) }}">Generate bill / print</a>
+						{% endif %}
+						{% endif %}
+					</div>
+				</div>
+			</article>
+			{% else %}
+			<div class="empty-state">No violation records in the local store.</div>
+			{% endfor %}
+		</div>
+	</div>
+	<div class="disclaimer-band"><strong>Prototype evidence</strong><span>The proof images are generated pictorial illustrations for reviewer training, not original camera photographs or official enforcement evidence.</span></div>
+</div>
+{% endblock %}

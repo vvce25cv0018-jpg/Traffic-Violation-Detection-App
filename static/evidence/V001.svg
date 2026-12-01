@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360">
+  <rect width="800" height="360" fill="#dfe8e4"/>
+  <rect x="0" y="0" width="800" height="70" fill="#f7faf8"/>
+  <text x="24" y="28" font-family="Verdana" font-size="16" fill="#084c4d">LANE VIOLATION / TRAJECTORY PROOF</text>
+  <text x="24" y="50" font-family="Verdana" font-size="11" fill="#65777a">MP-03  |  CAMERA CAM-01  |  SIMULATED PICTORIAL REVIEW</text>
+  <rect x="40" y="92" width="720" height="218" rx="4" fill="#3b464c"/>
+  <path d="M220 92v218M400 92v218M580 92v218" stroke="#e8eeeb" stroke-width="3" stroke-dasharray="14 11"/>
+  <g font-family="Verdana" font-size="11" fill="#fff" text-anchor="middle">
+    <text x="130" y="118">LANE 1</text><text x="310" y="118">LANE 2</text><text x="490" y="118">LANE 3</text><text x="670" y="118">LANE 4</text>
+  </g>
+  <path d="M490 248L670 162" fill="none" stroke="#e2a84c" stroke-width="7" stroke-dasharray="14 9"/>
+  <circle cx="490" cy="248" r="8" fill="#e2a84c"/><circle cx="670" cy="162" r="9" fill="#c45543"/>
+  <rect x="455" y="220" width="70" height="80" rx="14" fill="#547a80" stroke="#fff" stroke-width="3"/>
+  <rect x="465" y="236" width="50" height="24" rx="5" fill="#b4d0cd"/>
+  <text x="490" y="284" font-family="Verdana" font-size="10" fill="#fff" text-anchor="middle">PREVIOUS L3</text>
+  <rect x="635" y="125" width="70" height="80" rx="14" fill="#c45543" stroke="#fff" stroke-width="3"/>
+  <rect x="645" y="141" width="50" height="24" rx="5" fill="#eac5b9"/>
+  <text x="670" y="189" font-family="Verdana" font-size="10" fill="#fff" text-anchor="middle">CURRENT L4</text>
+  <rect x="24" y="326" width="752" height="20" rx="3" fill="#fff"/>
+  <text x="400" y="341" font-family="Verdana" font-size="12" fill="#084c4d" text-anchor="middle">MH-12-7621  /  CAR  /  TRAJECTORY 3 → 4 → 4  /  NO RETURN TO LANE 3</text>
+</svg>

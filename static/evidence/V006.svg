@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360">
+  <rect width="800" height="360" fill="#eef3ef"/>
+  <text x="24" y="34" font-family="Verdana" font-size="18" fill="#203a28">HEAVY VEHICLE / LANE 2 RETENTION</text>
+  <text x="24" y="59" font-family="Verdana" font-size="12" fill="#53645d">SIMULATED PROTOTYPE RECORD / NOT A CAMERA IMAGE</text>
+  <rect x="40" y="90" width="720" height="220" rx="5" fill="#3c484d"/>
+  <path d="M220 90v220M400 90v220M580 90v220" stroke="#dce5e1" stroke-width="2" stroke-dasharray="10 9"/>
+  <g font-family="Verdana" font-size="12" fill="#fff" text-anchor="middle">
+    <text x="130" y="116">LANE 1 / HEAVY-SLOW</text><text x="310" y="116">LANE 2 / CARGO-PASSENGER</text>
+    <text x="490" y="116">LANE 3 / CRUISER</text><text x="670" y="116">LANE 4 / OVERTAKING</text>
+  </g>
+  <path d="M130 258L310 158L310 138" fill="none" stroke="#d36a43" stroke-width="5" stroke-dasharray="10 7"/>
+  <rect x="95" y="231" width="70" height="55" rx="13" fill="#6c9aa0" stroke="#fff" stroke-width="3"/>
+  <rect x="275" y="131" width="70" height="55" rx="13" fill="#d36a43" stroke="#fff" stroke-width="3"/>
+  <text x="400" y="342" font-family="Verdana" font-size="12" fill="#203a28" text-anchor="middle">1 → 2 → 2 / DEMO RULE EVENT: RETURN NOT OBSERVED</text>
+</svg>

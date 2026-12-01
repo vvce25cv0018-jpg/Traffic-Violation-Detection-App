@@ -1,0 +1,68 @@
+.traffic-vehicle {
+  top: 15%;
+  animation: drive-through-lane var(--drive-duration, 11s) linear var(--drive-delay, 0s) infinite;
+  will-change: top, opacity;
+}
+
+.lane-data-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 10px 22px;
+  border-top: 1px solid #eeddb9;
+  border-bottom: 1px solid #eeddb9;
+  background: #fff8e9;
+  color: #604b26;
+  font-size: 10px;
+}
+
+.lane-data-notice strong {
+  font-size: 9px;
+  letter-spacing: .1em;
+}
+
+.lane label {
+  padding: 0 3px;
+}
+
+.lane label small {
+  display: block;
+  max-width: 100%;
+  margin: 3px auto 0;
+  color: #d5dfdc;
+  font: 500 7px/1.15 'IBM Plex Sans', sans-serif;
+  letter-spacing: .02em;
+  text-transform: none;
+}
+
+.lane-use-caption {
+  display: block;
+  margin-top: 3px;
+  color: #758386;
+  font-size: 9px;
+  line-height: 1.3;
+}
+
+@keyframes drive-through-lane {
+  0% { top: 72%; opacity: 0; }
+  8% { top: 67%; opacity: 1; }
+  92% { top: 19%; opacity: 1; }
+  100% { top: 15%; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .traffic-vehicle {
+    top: 41%;
+    animation: none;
+    opacity: 1;
+    will-change: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .lane-data-notice {
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+}

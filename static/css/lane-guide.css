@@ -1,0 +1,123 @@
+.lane-guide-notice {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 20px;
+  padding: 15px 17px;
+  border: 1px solid #eeddb9;
+  background: #fff8e9;
+  color: #604b26;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.lane-guide-notice strong {
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.lane-guide-panel {
+  padding: 23px;
+}
+
+.lane-guide-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.lane-guide-heading h2 {
+  margin: 6px 0 0;
+  font: 600 26px 'Barlow Condensed', sans-serif;
+  text-transform: uppercase;
+}
+
+.lane-guide-count {
+  padding: 7px 9px;
+  background: #edf5f1;
+  color: var(--teal-dark);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .1em;
+}
+
+.lane-guide-table-wrap {
+  overflow-x: auto;
+}
+
+.lane-guide-table {
+  width: 100%;
+  min-width: 700px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.lane-guide-table th,
+.lane-guide-table td {
+  padding: 16px 15px;
+  border: 1px solid var(--line);
+  vertical-align: top;
+  line-height: 1.55;
+}
+
+.lane-guide-table thead th {
+  background: #f3f7f5;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.lane-guide-table tbody th {
+  width: 145px;
+  background: #fbfcfb;
+  text-align: left;
+}
+
+.lane-guide-table tbody td:nth-child(2) {
+  width: 210px;
+  color: var(--teal-dark);
+}
+
+.lane-guide-table tbody td:last-child {
+  color: #445459;
+  font-size: 12px;
+}
+
+.lane-number,
+.lane-side {
+  display: block;
+}
+
+.lane-number,
+.lane-guide-table td strong {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lane-side {
+  color: var(--muted);
+  font-size: 10px;
+  font-style: italic;
+}
+
+.lane-guide-footnote {
+  margin: 15px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+  .lane-guide-panel {
+    padding: 17px;
+  }
+
+  .lane-guide-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Overtaking Sight Distance | NH Lane{% endblock %}
+{% block content %}
+<section class="page-heading compact">
+  <div>
+    <span class="eyebrow">PLAIN TERRAIN / TWO-LANE HIGHWAY REFERENCE</span>
+    <h1>Overtaking sight<br><em>distance</em></h1>
+    <p class="lede">Look up the safe overtaking sight distance (OSD) from the supplied highway-design reference table.</p>
+  </div>
+  <span class="proposed-label">REFERENCE VALUES</span>
+</section>
+
+<div class="osd-notice" role="note">
+  <strong>Reference lookup, not a calculated design approval</strong>
+  <span>These values are transcribed from the user-provided plain-terrain design-speed table and OSD table for two-lane highways. Use the applicable current highway-design standard and site assessment for actual design.</span>
+</div>
+
+<section class="panel osd-selector-panel" aria-labelledby="osd-selector-title">
+  <div class="osd-panel-heading">
+    <div><span class="eyebrow">QUICK LOOKUP</span><h2 id="osd-selector-title">Select road class and speed basis</h2></div>
+  </div>
+  <form class="osd-selector" method="get">
+    <label for="road_class">Rural road class
+      <select id="road_class" name="road_class">
+        {% for road_class in road_classes %}
+        <option value="{{ road_class.slug }}" {% if road_class.slug == selected_road_class %}selected{% endif %}>{{ road_class.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label for="speed_basis">Design-speed basis
+      <select id="speed_basis" name="speed_basis">
+        <option value="ruling" {% if selected_speed_basis == 'ruling' %}selected{% endif %}>Ruling speed</option>
+        <option value="minimum" {% if selected_speed_basis == 'minimum' %}selected{% endif %}>Minimum speed</option>
+      </select>
+    </label>
+    <button class="button dark" type="submit">Show OSD <b>→</b></button>
+  </form>
+
+  <div class="osd-result" aria-live="polite">
+    <div>
+      <span class="eyebrow">{{ selected_road_class_name }}</span>
+      <strong>{{ selected_speed_kmh }} <small>km/h</small></strong>
+      <span>{{ selected_speed_basis | title }} design speed</span>
+    </div>
+    {% if selected_osd %}
+    <div class="osd-distance">
+      <span class="eyebrow">SAFE OVERTAKING SIGHT DISTANCE</span>
+      <strong>{{ selected_osd.osd_m }} <small>m</small></strong>
+    </div>
+    {% else %}
+    <div class="osd-distance osd-unavailable">
+      <span class="eyebrow">SAFE OVERTAKING SIGHT DISTANCE</span>
+      <strong>Not listed</strong>
+      <span>The supplied OSD table has no value for {{ selected_speed_kmh }} km/h. No value is estimated.</span>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="panel osd-table-panel" aria-labelledby="terrain-speeds-title">
+  <div class="osd-panel-heading">
+    <div><span class="eyebrow">PLAIN TERRAIN</span><h2 id="terrain-speeds-title">Rural highway design speeds</h2></div>
+    <span class="osd-table-note">km/h</span>
+  </div>
+  <div class="osd-table-wrap">
+    <table class="osd-table">
+      <thead><tr><th scope="col">Road classification</th><th scope="col">Ruling speed</th><th scope="col">Minimum speed</th></tr></thead>
+      <tbody>
+        {% for road_class in road_classes %}
+        <tr><th scope="row">{{ road_class.name }}</th><td>{{ road_class.ruling_speed_kmh }}</td><td>{{ road_class.minimum_speed_kmh }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel osd-table-panel" aria-labelledby="osd-values-title">
+  <div class="osd-panel-heading">
+    <div><span class="eyebrow">TABLE 4.9 / TWO-LANE HIGHWAYS</span><h2 id="osd-values-title">Safe overtaking sight distance values</h2></div>
+    <span class="osd-table-note">OSD in metres</span>
+  </div>
+  <div class="osd-table-wrap">
+    <table class="osd-table">
+      <thead>
+        <tr>
+          <th scope="col">Speed (km/h)</th>
+          <th scope="col">Overtaking manoeuvre (s)</th>
+          <th scope="col">Opposing vehicle (s)</th>
+          <th scope="col">Total time (s)</th>
+          <th scope="col">Safe OSD (m)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in osd_rows %}
+        <tr {% if row.speed_kmh == selected_speed_kmh %}class="osd-selected-row"{% endif %}>
+          <th scope="row">{{ row.speed_kmh }}</th>
+          <td>{{ "%.1f"|format(row.overtaking_time_s) }}</td>
+          <td>{{ "%.1f"|format(row.opposing_time_s) }}</td>
+          <td>{{ row.total_time_s }}</td>
+          <td><strong>{{ row.osd_m }}</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="osd-footnote">For mild gradients, the reference treats OSD as equal to the level stretch. It notes that steeper grades may require greater OSD; no grade adjustment is calculated here.</p>
+</section>
+{% endblock %}

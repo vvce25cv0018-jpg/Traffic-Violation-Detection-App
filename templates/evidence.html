@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% block title %}Evidence Archive | NH Lane{% endblock %}
+{% block content %}
+<section class="page-heading compact evidence-heading">
+  <div>
+    <span class="eyebrow">EVIDENCE ARCHIVE / {{ violation.violation_id if violation else 'NOT FOUND' }}</span>
+    <h1>Evidence review</h1>
+    <p class="lede">Review the recorded lane observation, movement path, and associated decision details.</p>
+  </div>
+  <a class="button secondary" href="{{ url_for('violations') }}">← All records</a>
+</section>
+{% if violation %}
+{% set previous_x = 185 + (violation.previous_lane - 1) * 150 %}
+{% set current_x = 185 + (violation.current_lane - 1) * 150 %}
+{% if osd_evidence and osd_evidence.overtaken_vehicle_lane not in ('Not recorded', '', none) %}
+  {% set target_lane = osd_evidence.overtaken_vehicle_lane|int %}
+{% else %}
+  {% set target_lane = violation.previous_lane %}
+{% endif %}
+{% if target_lane == violation.current_lane %}
+  {% set target_lane = osd_evidence.original_lane if osd_evidence else violation.previous_lane %}
+{% endif %}
+{% set target_x = 185 + (target_lane - 1) * 150 %}
+{% set target_registration = osd_evidence.overtaken_vehicle_registration if osd_evidence else 'NOT RECORDED' %}
+{% set target_type = osd_evidence.overtaken_vehicle_type if osd_evidence else 'NOT RECORDED' %}
+{% set target_lane_recorded = osd_evidence and osd_evidence.overtaken_vehicle_lane not in ('Not recorded', '', none) %}
+{% set evidence_is_osd = osd_evidence and osd_evidence.evidence_type == 'osd_violation' %}
+<section class="evidence-page">
+  <div class="evidence-alert" role="note">
+    <strong>{% if evidence_is_osd %}OSD OBSERVATION RECORD{% else %}SIMULATED EVIDENCE{% endif %}</strong>
+    <span>{% if evidence_is_osd %}The OSD details below are derived from recorded observation time and entry speed. The lane diagram is illustrative, not an original camera frame.{% else %}This is a generated lane diagram based on the saved demo record, not an original camera photograph or verified live vehicle position.{% endif %}</span>
+  </div>
+
+  <div class="evidence-layout">
+    <div class="evidence-main">
+      {% if evidence_is_osd %}
+      <section class="panel osd-proof-panel" aria-labelledby="osd-proof-title">
+        <div class="evidence-section-head">
+          <div>
+            <span class="eyebrow">TIMED OVERTAKING / OBSERVATION EVIDENCE</span>
+            <h2 id="osd-proof-title">OSD time-limit exceedance</h2>
+          </div>
+          <span class="evidence-id">RECORDED</span>
+        </div>
+        <p class="osd-proof-summary">
+          <strong>{{ osd_evidence.registration_number }}</strong> was observed in the overtaking lane beyond the permitted time.
+          On a <strong>{{ osd_evidence.road_type }}</strong>, the observed lane time was
+          <strong class="osd-proof-highlight">{{ "%.2f"|format(osd_evidence.elapsed_time_s) }} seconds</strong>
+          against a permitted <strong>{{ "%.2f"|format(osd_evidence.permitted_overtaking_time_s) }} seconds</strong>.
+          Estimated OSD travelled within the overtaking lane:
+          <strong class="osd-proof-highlight">{{ "%.1f"|format(osd_evidence.distance_in_overtaking_lane_m) }} m</strong>.
+          Permitted safe OSD from the reference table:
+          <strong class="osd-proof-highlight">{{ osd_evidence.permitted_osd_m }} m</strong>.
+        </p>
+        <dl class="evidence-data-grid osd-proof-grid">
+          <div><dt>Vehicle being overtaken</dt><dd>{{ target_type }} / {{ target_registration }}</dd></div>
+          <div><dt>Vehicle being overtaken lane</dt><dd>{% if target_lane_recorded %}Lane {{ osd_evidence.overtaken_vehicle_lane }}{% else %}Not recorded{% endif %}</dd></div>
+          <div><dt>Road type</dt><dd>{{ osd_evidence.road_type }}</dd></div>
+          <div><dt>Restricted / overtaking lane</dt><dd>Lane {{ osd_evidence.overtaking_lane }}</dd></div>
+          <div><dt>Original lane to return to</dt><dd>Lane {{ osd_evidence.original_lane }}</dd></div>
+          <div><dt>Permitted time (OSD table)</dt><dd>{{ "%.2f"|format(osd_evidence.permitted_overtaking_time_s) }} seconds</dd></div>
+          <div><dt>Elapsed lane time at observation</dt><dd>{{ "%.2f"|format(osd_evidence.elapsed_time_s) }} seconds</dd></div>
+          <div><dt>Estimated OSD travelled</dt><dd>{{ "%.1f"|format(osd_evidence.distance_in_overtaking_lane_m) }} m</dd></div>
+          <div><dt>Permitted safe OSD at this speed</dt><dd>{{ osd_evidence.permitted_osd_m }} m</dd></div>
+          <div><dt>Calculation basis</dt><dd>{{ osd_evidence.distance_basis }}</dd></div>
+          <div><dt>Overtake timer started</dt><dd>{{ osd_evidence.overtake_started_at }}</dd></div>
+          <div><dt>Time limit exceeded, observed</dt><dd>{{ osd_evidence.exceedance_observed_at }}</dd></div>
+          <div><dt>Camera identifier</dt><dd>{{ osd_evidence.camera_id }}</dd></div>
+        </dl>
+        <p class="evidence-footnote">This is an observation-derived record, not an original video or camera image. Distance is estimated using the recorded entry speed assumed constant for the elapsed time; it is not a direct distance measurement.</p>
+      </section>
+      {% endif %}
+      <section class="panel evidence-visual-panel" aria-labelledby="lane-diagram-title">
+        <div class="evidence-section-head">
+          <div>
+            <span class="eyebrow">MOVEMENT RECONSTRUCTION / {{ violation.monitoring_point }}</span>
+            <h2 id="lane-diagram-title">Recorded lane path</h2>
+          </div>
+          <span class="evidence-id">{{ violation.violation_id }}</span>
+        </div>
+        <div class="evidence-diagram-wrap">
+          <svg class="evidence-diagram" viewBox="0 0 820 500" role="img" aria-labelledby="diagram-title diagram-description">
+            <title id="diagram-title">Simulated lane movement for {{ violation.registration_number }}</title>
+            <desc id="diagram-description">Four-lane illustrative diagram showing previous lane {{ violation.previous_lane }}, current lane {{ violation.current_lane }}, and the vehicle being overtaken in Lane {{ target_lane }}. Target vehicle identity is only shown when provided with the source observation.</desc>
+            <defs>
+              <marker id="movement-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#d36a43"/>
+              </marker>
+              <linearGradient id="road-surface" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#46555a"/>
+                <stop offset="1" stop-color="#25383d"/>
+              </linearGradient>
+            </defs>
+            <rect width="820" height="500" fill="#f3f7f5"/>
+            <text x="410" y="35" class="svg-kicker" text-anchor="middle">SIMULATED OVERHEAD LANE VIEW</text>
+            <text x="410" y="60" class="svg-direction" text-anchor="middle">TRAVEL DIRECTION / TOWARD GANTRY ↑</text>
+            <rect x="110" y="82" width="600" height="350" rx="8" fill="url(#road-surface)"/>
+            {% for lane in range(1, 5) %}
+              {% set lane_x = 185 + (lane - 1) * 150 %}
+              <text x="{{ lane_x }}" y="108" class="svg-lane-label" text-anchor="middle">LANE {{ lane }}</text>
+              {% if lane < 4 %}
+                <line x1="{{ 260 + (lane - 1) * 150 }}" y1="122" x2="{{ 260 + (lane - 1) * 150 }}" y2="416" class="svg-lane-divider"/>
+              {% endif %}
+            {% endfor %}
+            <line x1="{{ previous_x }}" y1="328" x2="{{ current_x }}" y2="183" class="svg-route" marker-end="url(#movement-arrow)"/>
+            <g transform="translate({{ previous_x }}, 328)">
+              <rect x="-31" y="-39" width="62" height="78" rx="15" class="svg-vehicle-previous"/>
+              <rect x="-22" y="-23" width="44" height="22" rx="7" class="svg-vehicle-glass"/>
+              <rect x="-22" y="12" width="44" height="17" rx="5" class="svg-vehicle-glass"/>
+              <text x="0" y="56" class="svg-point-label" text-anchor="middle">PREVIOUS / L{{ violation.previous_lane }}</text>
+            </g>
+            <g transform="translate({{ current_x }}, 183)">
+              <rect x="-31" y="-39" width="62" height="78" rx="15" class="svg-vehicle-current"/>
+              <rect x="-22" y="-23" width="44" height="22" rx="7" class="svg-vehicle-glass"/>
+              <rect x="-22" y="12" width="44" height="17" rx="5" class="svg-vehicle-glass"/>
+              <text x="0" y="-54" class="svg-point-label svg-point-current" text-anchor="middle">CURRENT / L{{ violation.current_lane }}</text>
+              <text x="0" y="56" class="svg-point-label svg-point-current" text-anchor="middle">OVERTAKING</text>
+            </g>
+            <g transform="translate({{ target_x }}, 183)">
+              <rect x="-31" y="-39" width="62" height="78" rx="15" class="svg-vehicle-target"/>
+              <rect x="-22" y="-23" width="44" height="22" rx="7" class="svg-vehicle-glass"/>
+              <rect x="-22" y="12" width="44" height="17" rx="5" class="svg-vehicle-glass"/>
+              <text x="0" y="-54" class="svg-target-label" text-anchor="middle">BEING OVERTAKEN / L{{ target_lane }}</text>
+              <text x="0" y="56" class="svg-target-label" text-anchor="middle">{{ target_registration[:14] }}</text>
+            </g>
+            <rect x="110" y="440" width="600" height="50" rx="5" fill="#e5eeea"/>
+            <text x="410" y="458" class="svg-trajectory" text-anchor="middle">RECORDED TRAJECTORY: {{ violation.lane_trajectory }}</text>
+            {% if evidence_is_osd %}<text x="410" y="478" class="svg-speed" text-anchor="middle">PERMITTED OSD: {{ osd_evidence.permitted_osd_m }} m / ACTUAL ESTIMATE: {{ "%.1f"|format(osd_evidence.distance_in_overtaking_lane_m) }} m</text>{% endif %}
+          </svg>
+        </div>
+        <div class="diagram-legend">
+          <span><i class="legend-previous"></i> Previous lane observation</span>
+          <span><i class="legend-current"></i> Current lane observation</span>
+          <span><i class="legend-target"></i> Vehicle being overtaken</span>
+          <span><i class="legend-route"></i> Recorded movement direction</span>
+        </div>
+        <p class="evidence-footnote">The speed is shown only when recorded for this event. Target-vehicle details come from the observation when supplied; otherwise the adjacent vehicle is illustrative and not an identified vehicle. The diagram is not camera imagery.</p>
+      </section>
+
+      <section class="panel evidence-record-panel">
+        <div class="evidence-section-head">
+          <div><span class="eyebrow">OBSERVATION DETAILS</span><h2>What was recorded</h2></div>
+        </div>
+        <dl class="evidence-data-grid">
+          <div><dt>Vehicle registration</dt><dd>{{ violation.registration_number }}</dd></div>
+          <div><dt>Vehicle class</dt><dd>{{ violation.vehicle_type }}</dd></div>
+          {% if evidence_is_osd %}<div><dt>Permitted OSD / estimated OSD</dt><dd>{{ osd_evidence.permitted_osd_m }} m / {{ "%.1f"|format(osd_evidence.distance_in_overtaking_lane_m) }} m</dd></div>{% endif %}
+          <div><dt>Vehicle being overtaken</dt><dd>{{ target_type }} / {{ target_registration }}</dd></div>
+          <div><dt>Monitoring point</dt><dd>{{ violation.monitoring_point }}</dd></div>
+          <div><dt>Camera identifier</dt><dd>{{ violation.camera_id }}</dd></div>
+          <div><dt>Recorded location</dt><dd>{{ violation.location }}</dd></div>
+          <div><dt>Observation time</dt><dd>{{ violation.recorded_at }}</dd></div>
+          <div><dt>Previous lane</dt><dd>Lane {{ violation.previous_lane }} — {{ lane_definition(violation.previous_lane).designation }}</dd></div>
+          <div><dt>Current lane</dt><dd>Lane {{ violation.current_lane }} — {{ lane_definition(violation.current_lane).designation }}</dd></div>
+          <div><dt>Recorded trajectory</dt><dd>{{ violation.lane_trajectory }}</dd></div>
+        </dl>
+        <div class="evidence-reason">
+          <span class="eyebrow">RECORDED REASON</span>
+          <p>{{ violation.violation_description }}</p>
+        </div>
+      </section>
+    </div>
+
+    <aside class="evidence-sidebar">
+      <section class="panel evidence-status-panel">
+        <span class="eyebrow">RECORD SUMMARY</span>
+        <h2>{{ violation.registration_number }}</h2>
+        <span class="evidence-vehicle-type">{{ violation.vehicle_type }} / {{ violation.violation_id }}</span>
+        <div class="evidence-status-list">
+          <div><span>Detected action</span><strong>{{ violation.detected_action }}</strong></div>
+          <div><span>Overtaking / lane status</span><strong>{{ violation.overtaking_status }}</strong></div>
+          <div><span>Violation status</span><strong>{{ violation.violation_status }}</strong></div>
+          <div><span>Challan status</span><strong>{{ violation.challan_status }}</strong></div>
+        </div>
+      </section>
+      <section class="panel evidence-penalty-panel">
+        <span class="eyebrow">RECORDED PENALTY</span>
+        {% if violation.challan_status == 'GENERATED' and violation.total_penalty and violation.total_penalty > 0 %}
+          <strong class="evidence-penalty">₹{{ violation.total_penalty }}</strong>
+          <span class="evidence-penalty-note">{{ violation.violation_count }} recorded violation{{ 's' if violation.violation_count != 1 }} × ₹{{ violation.penalty_per_violation }}</span>
+        {% else %}
+          <strong class="evidence-penalty no-penalty">No fine</strong>
+          <span class="evidence-penalty-note">No penalty recorded for this observation.</span>
+        {% endif %}
+        {% set display_fine = violation.total_penalty if violation.challan_status != 'CLEARED' else 0 %}
+        <div class="evidence-toll-breakdown">
+          <div><span>Violation fine</span><strong>₹{{ display_fine }}</strong></div>
+          <div><span>Toll charge</span><strong>₹150</strong></div>
+          <div><span>Total payable</span><strong>₹{{ display_fine + 150 }}</strong></div>
+        </div>
+        <a class="button dark full" href="{{ url_for('toll_point') }}?registration={{ violation.registration_number }}">View toll-point record <b>→</b></a>
+      </section>
+      <div class="evidence-disclaimer">
+        <strong>Prototype record</strong>
+        <span>Demo data only. This record is not an official notice or a verified government enforcement decision.</span>
+      </div>
+    </aside>
+  </div>
+</section>
+{% else %}
+<div class="empty-state">Evidence record was not found in the local SQLite store.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360">
+  <rect width="800" height="360" fill="#dfe8e4"/>
+  <rect width="800" height="70" fill="#f7faf8"/>
+  <text x="24" y="28" font-family="Verdana" font-size="16" fill="#084c4d">OVERTAKING ACTION / UNSAFE PASSING</text>
+  <text x="24" y="50" font-family="Verdana" font-size="11" fill="#65777a">MP-01  |  CAMERA CAM-04  |  SIMULATED PICTORIAL REVIEW</text>
+  <rect x="40" y="92" width="720" height="218" rx="4" fill="#3b464c"/>
+  <path d="M220 92v218M400 92v220M580 92v220" stroke="#e8eeeb" stroke-width="3" stroke-dasharray="14 11"/>
+  <g font-family="Verdana" font-size="11" fill="#fff" text-anchor="middle">
+    <text x="130" y="118">LANE 1</text><text x="310" y="118">LANE 2</text><text x="490" y="118">LANE 3</text><text x="670" y="118">LANE 4</text>
+  </g>
+  <path d="M130 250C210 250 235 175 310 150" fill="none" stroke="#e2a84c" stroke-width="8" stroke-dasharray="14 9"/>
+  <rect x="95" y="216" width="70" height="86" rx="14" fill="#547a80" stroke="#fff" stroke-width="3"/>
+  <rect x="105" y="232" width="50" height="24" rx="5" fill="#b4d0cd"/>
+  <text x="130" y="278" font-family="Verdana" font-size="10" fill="#fff" text-anchor="middle">TRUCK L1</text>
+  <rect x="275" y="112" width="70" height="86" rx="14" fill="#c45543" stroke="#fff" stroke-width="3"/>
+  <rect x="285" y="128" width="50" height="24" rx="5" fill="#eac5b9"/>
+  <text x="310" y="174" font-family="Verdana" font-size="10" fill="#fff" text-anchor="middle">TN-22-1908</text>
+  <text x="310" y="187" font-family="Verdana" font-size="9" fill="#fff" text-anchor="middle">TRUCK / L2</text>
+  <rect x="24" y="326" width="752" height="20" rx="3" fill="#fff"/>
+  <text x="400" y="341" font-family="Verdana" font-size="12" fill="#084c4d" text-anchor="middle">TN-22-1908  /  HEAVY VEHICLE  /  1 → 2 → 2  /  UNSAFE OVERTAKING</text>
+</svg>

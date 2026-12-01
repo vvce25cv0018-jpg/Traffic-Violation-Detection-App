@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Fine Payment Bill | {{ toll_name }}{% endblock %}
+{% block content %}
+<section class="bill-page">
+  <header class="bill-header">
+    <div>
+      <span class="eyebrow">PAYMENT RECEIPT / DEMONSTRATION</span>
+      <h1>Fine payment receipt</h1>
+      <p class="bill-prototype-warning">SIMULATED TRANSACTION · NOT AN OFFICIAL GOVERNMENT RECEIPT</p>
+    </div>
+    <div class="bill-brand">
+      <strong>{{ toll_name }}</strong>
+      <span>{{ toll_address }}</span>
+    </div>
+  </header>
+
+  <section class="bill-total" aria-label="Fine paid">
+    <span>Fine paid</span>
+    <strong>₹{{ receipt.amount }}</strong>
+    <small>Payment recorded as FASTag</small>
+  </section>
+
+  <dl class="bill-details">
+    <div><dt>Vehicle number</dt><dd>{{ violation.registration_number }}</dd></div>
+    <div><dt>Vehicle type</dt><dd>{{ violation.vehicle_type }}</dd></div>
+    <div><dt>Violation</dt><dd>{{ violation.violation_status }}</dd></div>
+    <div><dt>Time of violation</dt><dd>{{ violation.recorded_at }}</dd></div>
+    <div><dt>Payment method</dt><dd>FASTag payment</dd></div>
+    <div><dt>Payment recorded</dt><dd>{{ receipt.paid_at }}</dd></div>
+    <div><dt>Bill issued</dt><dd>{{ bill_generated_at }}</dd></div>
+    <div><dt>Receipt reference</dt><dd>{{ violation.violation_id }}</dd></div>
+    <div><dt>Payment status</dt><dd>PAID · SIMULATED</dd></div>
+  </dl>
+
+  <footer class="bill-footer">
+    <div><strong>{{ toll_name }}</strong><span>{{ toll_address }}</span></div>
+    <p>This bill confirms a simulated payment in the academic prototype. No money was collected and this is not valid for an actual toll or fine payment.</p>
+  </footer>
+
+  <div class="bill-actions">
+    <button class="button dark" type="button" onclick="window.print()">Print bill</button>
+    <a class="button secondary" href="{{ url_for('violations') }}">Back to violations</a>
+  </div>
+</section>
+{% endblock %}
