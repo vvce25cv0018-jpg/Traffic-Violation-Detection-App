@@ -6,7 +6,7 @@ from violation import record_violation
 
 
 class ViolationRecordTests(unittest.TestCase):
-    def test_saves_four_lane_movement_with_all_evidence_fields(self):
+    def test_saves_three_lane_movement_with_all_evidence_fields(self):
         connection = sqlite3.connect(":memory:")
         connection.execute(
             """CREATE TABLE violations (
@@ -35,9 +35,9 @@ class ViolationRecordTests(unittest.TestCase):
             "registration": "TEST-123",
             "vehicle_type": "Car",
             "monitoring_point": "MP-03",
-            "previous_lane": 4,
-            "current_lane": 4,
-            "lane_trajectory": "3->4->4",
+            "previous_lane": 3,
+            "current_lane": 3,
+            "lane_trajectory": "2->3->3",
         }
         result = {
             "detected_action": "LANE DISCIPLINE VIOLATION",
@@ -57,7 +57,7 @@ class ViolationRecordTests(unittest.TestCase):
             "SELECT previous_lane, current_lane, lane_trajectory, evidence_reference FROM violations WHERE violation_id = ?",
             (violation_id,),
         ).fetchone()
-        self.assertEqual(row[:3], (4, 4, "3->4->4"))
+        self.assertEqual(row[:3], (3, 3, "2->3->3"))
         self.assertTrue(row[3].endswith(f"{violation_id}.svg"))
         connection.close()
 

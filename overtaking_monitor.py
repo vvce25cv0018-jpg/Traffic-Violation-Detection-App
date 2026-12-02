@@ -51,6 +51,7 @@ def _build_evidence(state, observed_at, elapsed):
     osd_row = get_osd_row(speed)
     started_at = state["started_at"]
     return {
+        "evidence_type": "osd_violation",
         "event_type": "OSD overtaking-time exceedance",
         "road_type": state["road_type"],
         "vehicle_speed_kmh": speed,
@@ -86,7 +87,7 @@ def _overtake_lanes(vehicle_type):
         return None
     if is_heavy_vehicle(vehicle_type):
         return 1, 2
-    return 3, 4
+    return 2, 3
 
 
 def apply_overtaking_time_rule(result, payload, *, now=None):
@@ -161,7 +162,7 @@ def apply_overtaking_time_rule(result, payload, *, now=None):
                     target_lane_number = int(target_lane)
                 except ValueError:
                     target_lane_number = None
-                if target_lane_number not in (1, 2, 3, 4) or target_lane_number == overtaking_lane:
+                if target_lane_number not in (1, 2, 3) or target_lane_number == overtaking_lane:
                     target_lane = str(original_lane)
                 else:
                     target_lane = str(target_lane_number)

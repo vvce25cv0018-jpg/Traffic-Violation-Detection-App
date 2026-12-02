@@ -14,13 +14,25 @@
 	<section class="record-summary" aria-label="Violation record summary">
 		<div><span class="eyebrow">LANE VIOLATIONS</span><strong>{{ violations|selectattr('violation_status', 'equalto', 'LANE DISCIPLINE VIOLATION')|list|length }}</strong><small>Lane use or lane retention</small></div>
 		<div><span class="eyebrow">OVERTAKING ACTIONS</span><strong>{{ violations|selectattr('violation_status', 'equalto', 'OVERTAKING VIOLATION')|list|length }}</strong><small>Unsafe overtaking observations</small></div>
-		<div><span class="eyebrow">OSD VIOLATIONS</span><strong>{{ violations|selectattr('violation_status', 'equalto', 'OVERTAKING SIGHT DISTANCE VIOLATION')|list|length }}</strong><small>Sight distance time exceeded</small></div>
+		<div><span class="eyebrow">OSD VIOLATIONS</span><strong>{{ osd_violation_count }}</strong><small>Sight distance time exceeded</small></div>
+	</section>
+	<section class="panel safe-overtaking-example" aria-labelledby="safe-overtaking-title">
+		<div class="safe-overtaking-visual">
+			<img src="{{ url_for('static', filename='evidence/safe-overtaking-example.svg') }}" alt="Three-lane illustration of a car moving from Lane 2 to Lane 3 to pass, then returning to Lane 2 safely">
+		</div>
+		<div class="safe-overtaking-copy">
+			<span class="eyebrow">SIMULATED OBSERVATION / NOT AN ENFORCEMENT RECORD</span>
+			<h2 id="safe-overtaking-title">Safe overtaking example</h2>
+			<p><strong>KA-XX-2468</strong> (Car) completes Lane 2 → Lane 3 → Lane 2 in 8 seconds at 40 km/h, within the 9-second manoeuvre-time reference.</p>
+			<span class="status good">OVERTAKING COMPLETED - NO VIOLATION</span>
+			<small>No fine or challan is generated. This training example is separate from the violation counts and records.</small>
+		</div>
 	</section>
 	{% if cleared %}<div class="disclaimer-band"><strong>Demo payment complete</strong><span>The fine was marked cleared using {{ payment_method }} in this prototype. FASTag was simulated; no real payment was processed.</span></div>{% endif %}
 
 	<div class="panel table-panel">
 		<div class="table-tools">
-			<div><span class="eyebrow">VISUAL REVIEW QUEUE</span><h2>Recorded violations</h2></div>
+			<div><span class="eyebrow">VISUAL REVIEW QUEUE</span><h2>Uncleared violations</h2></div>
 			<label class="search-label"><span>Search records</span><input class="search" type="search" placeholder="Registration or point" data-filter></label>
 		</div>
 		<div class="violation-card-grid">
@@ -55,8 +67,8 @@
 					</div>
 					<div class="violation-payment">
 						<div><span>Toll charge</span><strong>₹{{ violation.toll_amount }}</strong></div>
-						<div><span>Violation fine</span><strong>₹{{ violation.fine_amount }}</strong></div>
-						<div class="payable"><span>Total payable</span><strong>₹{{ violation.payable_amount }}</strong></div>
+						<div><span>Fine assessed</span><strong>₹{{ violation.fine_amount }}</strong></div>
+						<div class="payable"><span>Remaining payable</span><strong>₹{{ violation.payable_amount }}</strong></div>
 					</div>
 					<div class="violation-card-actions">
 						<a class="button dark" href="{{ url_for('evidence', violation_id=violation.violation_id) }}">Review proof <b>→</b></a>
@@ -75,7 +87,7 @@
 				</div>
 			</article>
 			{% else %}
-			<div class="empty-state">No violation records in the local store.</div>
+			<div class="empty-state">No uncleared violations in the local store.</div>
 			{% endfor %}
 		</div>
 	</div>

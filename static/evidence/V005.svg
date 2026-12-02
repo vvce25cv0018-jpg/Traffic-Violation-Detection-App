@@ -3,14 +3,14 @@
   <text x="24" y="34" font-family="Verdana" font-size="18" fill="#203a28">HEAVY-VEHICLE PASS / SIMULATED</text>
   <text x="24" y="59" font-family="Verdana" font-size="12" fill="#53645d">DEMO ILLUSTRATION / NOT A CAMERA IMAGE</text>
   <rect x="40" y="90" width="720" height="220" rx="5" fill="#3c484d"/>
-  <path d="M220 90v220M400 90v220M580 90v220" stroke="#dce5e1" stroke-width="2" stroke-dasharray="10 9"/>
+  <path d="M280 90v220M520 90v220" stroke="#dce5e1" stroke-width="2" stroke-dasharray="10 9"/>
   <g font-family="Verdana" font-size="12" fill="#fff" text-anchor="middle">
-    <text x="130" y="116">LANE 1 / HEAVY-SLOW</text><text x="310" y="116">LANE 2 / CARGO-PASSENGER</text>
-    <text x="490" y="116">LANE 3 / CRUISER</text><text x="670" y="116">LANE 4 / OVERTAKING</text>
+    <text x="160" y="116">LANE 1 / HEAVY-CARGO</text><text x="400" y="116">LANE 2 / CRUISER</text>
+    <text x="640" y="116">LANE 3 / OVERTAKING</text>
   </g>
-  <path d="M130 258L310 158" stroke="#e2a84c" stroke-width="5" stroke-dasharray="10 7"/>
-  <rect x="95" y="231" width="70" height="55" rx="13" fill="#6c9aa0" stroke="#fff" stroke-width="3"/>
-  <rect x="275" y="131" width="70" height="55" rx="13" fill="#d36a43" stroke="#fff" stroke-width="3"/>
-  <text x="130" y="322" font-family="Verdana" font-size="12" fill="#203a28" text-anchor="middle">PREVIOUS: LANE 1</text>
-  <text x="310" y="322" font-family="Verdana" font-size="12" fill="#203a28" text-anchor="middle">PASSING: LANE 2</text>
+  <path d="M160 258L400 158" stroke="#e2a84c" stroke-width="5" stroke-dasharray="10 7"/>
+  <rect x="125" y="231" width="70" height="55" rx="13" fill="#6c9aa0" stroke="#fff" stroke-width="3"/>
+  <rect x="365" y="131" width="70" height="55" rx="13" fill="#d36a43" stroke="#fff" stroke-width="3"/>
+  <text x="160" y="322" font-family="Verdana" font-size="12" fill="#203a28" text-anchor="middle">PREVIOUS: LANE 1</text>
+  <text x="400" y="322" font-family="Verdana" font-size="12" fill="#203a28" text-anchor="middle">PASSING: LANE 2</text>
 </svg>

@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/lane-guide.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/osd.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/bill.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/lane-layout.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/violations.css') }}">
 </head>
 <body>
   <aside class="sidebar">
@@ -23,7 +25,7 @@
       <a class="nav-link {% if active == 'dashboard' %}active{% endif %}" href="{{ url_for('index') }}"><span>01</span> Command dashboard</a>
       <a class="nav-link {% if active == 'monitoring' %}active{% endif %}" href="{{ url_for('monitoring') }}"><span>02</span> Live monitoring</a>
       <a class="nav-link {% if active == 'violations' %}active{% endif %}" href="{{ url_for('violations') }}"><span>03</span> Violation records</a>
-      <a class="nav-link {% if active == 'evidence' %}active{% endif %}" href="{{ url_for('evidence', violation_id='V001') }}"><span>04</span> Evidence archive</a>
+      <a class="nav-link {% if active == 'evidence' %}active{% endif %}" href="{{ url_for('evidence_archive') }}"><span>04</span> Evidence archive</a>
       <p class="nav-label">Authorized point</p>
       <a class="nav-link {% if active == 'toll' %}active{% endif %}" href="{{ url_for('toll_point') }}"><span>05</span> Toll-point lookup</a>
       <a class="nav-link {% if active == 'records' %}active{% endif %}" href="{{ url_for('vehicle_record') }}"><span>06</span> Vehicle records</a>

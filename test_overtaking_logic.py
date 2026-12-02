@@ -7,16 +7,16 @@ class OvertakingLogicTests(unittest.TestCase):
     def test_cruising_lane_is_normal_for_passenger_vehicle(self):
         result = evaluate_lane_movement(
             vehicle_type="Car",
-            previous_lane=3,
-            current_lane=3,
+            previous_lane=2,
+            current_lane=2,
             monitoring_point="MP-03",
-            lane_trajectory="3->3",
+            lane_trajectory="2->2",
         )
         self.assertEqual(result["detected_action"], "NORMAL DRIVING")
         self.assertEqual(result["current_lane_designation"], "Fast / Cruiser Lane")
         self.assertFalse(result["violation"])
 
-    def test_lane_two_is_normal_for_passenger_and_cargo_traffic(self):
+    def test_lane_two_is_normal_for_light_vehicles(self):
         result = evaluate_lane_movement(
             vehicle_type="Delivery Van",
             previous_lane=2,
@@ -25,15 +25,15 @@ class OvertakingLogicTests(unittest.TestCase):
             lane_trajectory="2->2",
         )
         self.assertEqual(result["detected_action"], "NORMAL DRIVING")
-        self.assertEqual(result["current_lane_designation"], "Cargo & Passenger Lane")
+        self.assertEqual(result["current_lane_designation"], "Fast / Cruiser Lane")
 
     def test_safe_lane_three_overtaking_sequence_is_not_a_violation(self):
         action = evaluate_lane_movement(
             vehicle_type="Car",
-            previous_lane=3,
-            current_lane=4,
+            previous_lane=2,
+            current_lane=3,
             monitoring_point="MP-03",
-            lane_trajectory="3->4",
+            lane_trajectory="2->3",
         )
         self.assertEqual(action["detected_action"], "OVERTAKING ACTION")
         self.assertEqual(action["penalty"], 0)
@@ -41,10 +41,10 @@ class OvertakingLogicTests(unittest.TestCase):
 
         completed = evaluate_lane_movement(
             vehicle_type="Car",
-            previous_lane=4,
-            current_lane=3,
+            previous_lane=3,
+            current_lane=2,
             monitoring_point="MP-03",
-            lane_trajectory="3->4->3",
+            lane_trajectory="2->3->2",
         )
         self.assertEqual(completed["detected_action"], "OVERTAKING COMPLETED")
         self.assertEqual(completed["penalty"], 0)
@@ -73,10 +73,10 @@ class OvertakingLogicTests(unittest.TestCase):
     def test_vehicle_remaining_in_overtaking_lane_without_timing_needs_review(self):
         result = evaluate_lane_movement(
             vehicle_type="SUV",
-            previous_lane=4,
-            current_lane=4,
+            previous_lane=3,
+            current_lane=3,
             monitoring_point="MP-03",
-            lane_trajectory="3->4->4",
+            lane_trajectory="2->3->3",
         )
         self.assertEqual(result["review_status"], "NEEDS REVIEW")
         self.assertFalse(result["violation"])
@@ -94,13 +94,13 @@ class OvertakingLogicTests(unittest.TestCase):
         self.assertFalse(result["violation"])
         self.assertEqual(result["penalty"], 0)
 
-    def test_unsignalled_lane_four_stay_needs_review(self):
+    def test_unsignalled_overtaking_lane_stay_needs_review(self):
         result = evaluate_lane_movement(
             vehicle_type="Car",
-            previous_lane=4,
-            current_lane=4,
+            previous_lane=3,
+            current_lane=3,
             monitoring_point="MP-03",
-            lane_trajectory="4->4",
+            lane_trajectory="3->3",
         )
         self.assertEqual(result["detected_action"], "NEEDS REVIEW")
         self.assertFalse(result["violation"])
@@ -110,9 +110,9 @@ class OvertakingLogicTests(unittest.TestCase):
         abrupt = evaluate_lane_movement(
             vehicle_type="Car",
             previous_lane=1,
-            current_lane=4,
+            current_lane=3,
             monitoring_point="MP-03",
-            lane_trajectory="1->4",
+            lane_trajectory="1->3",
         )
         self.assertEqual(abrupt["detected_action"], "NEEDS REVIEW")
         self.assertFalse(abrupt["violation"])
@@ -129,12 +129,12 @@ class OvertakingLogicTests(unittest.TestCase):
     def test_occluded_and_unreliable_observations_are_reviewed(self):
         result = evaluate_lane_movement(
             vehicle_type="Car",
-            previous_lane=3,
-            current_lane=4,
+            previous_lane=2,
+            current_lane=3,
             monitoring_point="MP-03",
             identified=True,
             occluded=True,
-            lane_trajectory="3->4",
+            lane_trajectory="2->3",
         )
         self.assertEqual(result["detected_action"], "NEEDS REVIEW")
         self.assertFalse(result["violation"])

@@ -13,6 +13,16 @@
   </div>
   <div class="panel settlement-panel">
     <span class="eyebrow">TOLL-POINT WORKFLOW</span>
+    {% if positive_record %}
+      <div class="settlement-card reward-lookup-card">
+        <div class="settlement-header">
+          <span class="plate large-plate">{{ positive_record.registration }}</span>
+          <span class="status {% if positive_record.eligible %}good{% else %}warning{% endif %}">{{ positive_record.reward_points }} REWARD POINTS</span>
+        </div>
+        <p><strong>Why:</strong> {{ positive_record.reward_reason }}</p>
+        <small>Prototype reward based on simulated observations, not live camera evidence or a cash/government benefit.</small>
+      </div>
+    {% endif %}
     {% if registration and records %}
       <h2>Challan generated</h2>
       {% if cleared %}<div class="disclaimer-band"><strong>Demo payment complete</strong><span>The fine was marked cleared using {{ payment_method }} in this prototype. FASTag was simulated; no real payment was processed.</span></div>{% endif %}
@@ -37,7 +47,7 @@
       {% endfor %}
       <div class="penalty-box"><span>Total challan &middot; {{ challan.status }}</span><strong>INR {{ challan.total }}</strong><small>Toll charge: INR {{ challan.toll_charge }} &middot; Violation charge: INR {{ challan.violation_charge }} &middot; Vehicle: {{ registration }}</small></div>
     {% elif registration %}
-      <h2>No vehicle record</h2><p>No identified vehicle record was found for <strong>{{ registration }}</strong> in this local demonstration database, so no toll challan was generated.</p>
+      <h2>No toll or violation record</h2><p>No toll or violation record was found for <strong>{{ registration }}</strong>; no toll challan was generated. Any reward profile shown above is separate.</p>
     {% else %}
       <div class="toll-empty"><strong>Awaiting registration</strong><p>The lookup result will appear here after a simulated HSRP/ANPR match.</p></div>
     {% endif %}

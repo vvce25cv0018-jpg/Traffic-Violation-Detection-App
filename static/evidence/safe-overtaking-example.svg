@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="360" viewBox="0 0 820 360" role="img" aria-labelledby="title description">
+  <title id="title">Safe overtaking completed with no violation</title>
+  <desc id="description">A car moves from Lane 2 into Lane 3 to pass another car, then returns to Lane 2 within the permitted time.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#e2a84c"/>
+    </marker>
+  </defs>
+  <rect width="820" height="360" fill="#f3f7f5"/>
+  <text x="410" y="30" font-family="Verdana" font-size="16" font-weight="bold" fill="#084c4d" text-anchor="middle">SAFE OVERTAKING / NO VIOLATION</text>
+  <text x="410" y="51" font-family="Verdana" font-size="10" fill="#65777a" text-anchor="middle">SIMULATED THREE-LANE EXAMPLE</text>
+  <rect x="70" y="76" width="680" height="224" rx="5" fill="#3b464c"/>
+  <path d="M296.7 76v224M523.3 76v224" stroke="#e8eeeb" stroke-width="3" stroke-dasharray="14 11"/>
+  <g font-family="Verdana" font-size="11" fill="#fff" text-anchor="middle">
+    <text x="183" y="99">LANE 1</text>
+    <text x="410" y="99">LANE 2 / CRUISING</text>
+    <text x="637" y="99">LANE 3 / OVERTAKING</text>
+  </g>
+  <path d="M410 263L637 199L410 135" fill="none" stroke="#e2a84c" stroke-width="5" stroke-dasharray="10 7" marker-mid="url(#arrow)" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="382" y="242" width="56" height="39" rx="10" fill="#547a80" stroke="#fff" stroke-width="2"/>
+    <text x="410" y="294" font-family="Verdana" font-size="9" fill="#fff" text-anchor="middle">START / L2</text>
+  </g>
+  <g>
+    <rect x="382" y="177" width="56" height="39" rx="10" fill="#6c9aa0" stroke="#fff" stroke-width="2"/>
+    <text x="410" y="229" font-family="Verdana" font-size="8" fill="#fff" text-anchor="middle">VEHICLE PASSED</text>
+  </g>
+  <g>
+    <rect x="609" y="177" width="56" height="39" rx="10" fill="#d36a43" stroke="#fff" stroke-width="2"/>
+    <text x="637" y="229" font-family="Verdana" font-size="9" fill="#fff" text-anchor="middle">PASS / L3</text>
+  </g>
+  <g>
+    <rect x="382" y="112" width="56" height="39" rx="10" fill="#3d9767" stroke="#fff" stroke-width="2"/>
+    <text x="410" y="166" font-family="Verdana" font-size="9" fill="#fff" text-anchor="middle">RETURN / L2</text>
+  </g>
+  <rect x="70" y="312" width="680" height="34" rx="4" fill="#e4f2e9"/>
+  <text x="410" y="334" font-family="Verdana" font-size="11" font-weight="bold" fill="#286b45" text-anchor="middle">LANE 2 - LANE 3 - LANE 2 / 8s OBSERVED, 9s PERMITTED / NO FINE</text>
+</svg>

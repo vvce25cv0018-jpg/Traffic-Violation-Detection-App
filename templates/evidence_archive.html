@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Evidence Archive | NH Lane{% endblock %}
+{% block content %}
+<div class="violations-page">
+  <section class="page-heading violations-heading">
+    <div>
+      <span class="eyebrow">RETAINED RECORDS / EVIDENCE ARCHIVE</span>
+      <h1>Cleared violations</h1>
+      <p class="lede">Paid records are removed from the active violation queue and retained here with their evidence.</p>
+    </div>
+    <form class="mini-search" method="get" action="{{ url_for('evidence_archive') }}">
+      <input name="registration" value="{{ registration }}" placeholder="KA-XX-1234" aria-label="Vehicle registration">
+      <button type="submit" aria-label="Look up vehicle">↗</button>
+    </form>
+  </section>
+
+  {% if positive_record %}
+  <div class="settlement-card reward-lookup-card">
+    <div class="settlement-header">
+      <span class="plate large-plate">{{ positive_record.registration }}</span>
+      <span class="status {% if positive_record.eligible %}good{% else %}warning{% endif %}">{{ positive_record.reward_points }} REWARD POINTS</span>
+    </div>
+    <p><strong>Why:</strong> {{ positive_record.reward_reason }}</p>
+    <small>Prototype reward based on simulated observations, not live camera evidence or a cash/government benefit.</small>
+  </div>
+  {% endif %}
+
+  {% if cleared %}
+  <div class="disclaimer-band"><strong>Demo payment complete</strong><span>The fine was marked cleared using {{ payment_method }} in this prototype. The record is now retained in the evidence archive; no real payment was processed.</span></div>
+  {% endif %}
+
+  <div class="panel table-panel">
+    <div class="table-tools">
+      <div><span class="eyebrow">PAYMENT CLEARED</span><h2>Archived evidence</h2></div>
+    </div>
+    <div class="violation-card-grid">
+      {% for violation in violations %}
+      {% set receipt = payment_receipts.get(violation.violation_id) %}
+      <article class="violation-review-card">
+        <div class="violation-card-image">
+          <img src="{{ violation.evidence_reference }}" alt="Pictorial evidence for {{ violation.registration_number }}">
+          <span class="image-record-id">{{ violation.violation_id }}</span>
+          <span class="image-plate">{{ violation.registration_number }}</span>
+        </div>
+        <div class="violation-card-body">
+          <div class="violation-card-heading">
+            <div>
+              <span class="eyebrow">{{ violation.vehicle_type }} / {{ violation.monitoring_point }}</span>
+              <h2>{{ violation.registration_number }}</h2>
+            </div>
+            <span class="status good">CLEARED</span>
+          </div>
+          <div class="violation-kind">
+            <span>Archived violation</span>
+            <strong>{{ violation.violation_status }}</strong>
+          </div>
+          <p class="violation-description">{{ violation.violation_description }}</p>
+          <div class="violation-payment">
+            <div><span>Fine assessed</span><strong>₹{{ violation.total_penalty }}</strong></div>
+            <div><span>Payment status</span><strong>PAID</strong></div>
+            <div class="payable"><span>Paid at</span><strong>{{ receipt.paid_at if receipt else 'Recorded' }}</strong></div>
+          </div>
+          <div class="violation-card-actions">
+            <a class="button dark" href="{{ url_for('evidence', violation_id=violation.violation_id) }}">Review proof <b>→</b></a>
+            {% if receipt %}
+            <a class="button secondary bill-link" href="{{ url_for('bill', violation_id=violation.violation_id) }}">Generate bill / print</a>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+      {% else %}
+      <div class="empty-state">No cleared violations are in the evidence archive yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="disclaimer-band"><strong>Prototype archive</strong><span>Records and proof are retained for this academic simulation and are not official enforcement evidence.</span></div>
+</div>
+{% endblock %}

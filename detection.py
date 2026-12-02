@@ -10,27 +10,27 @@ SIMULATION_INTERVAL_SECONDS = 8
 
 VEHICLES = {
     "MP-01": [
-        {"registration": "KA-XX-1001", "type": "Car", "lane": 3, "previous_lane": 3, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:41:52"},
+        {"registration": "KA-XX-1001", "type": "Car", "lane": 2, "previous_lane": 2, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:41:52"},
         {"registration": "KA-XX-1002", "type": "Truck", "lane": 1, "previous_lane": 1, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:42:04"},
     ],
     "MP-02": [
-        {"registration": "KA-XX-1001", "type": "Car", "lane": 3, "previous_lane": 3, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:42:09"},
+        {"registration": "KA-XX-1001", "type": "Car", "lane": 2, "previous_lane": 2, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:42:09"},
         {"registration": "KA-XX-1003", "type": "Heavy Vehicle", "lane": 1, "previous_lane": 1, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:42:12"},
     ],
     "MP-03": [
         {"registration": "KA-XX-1234", "type": "Truck", "lane": 1, "previous_lane": 1, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:42:18"},
-        {"registration": "KA-XX-1001", "type": "Car", "lane": 3, "previous_lane": 3, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:42:23"},
-        {"registration": "KA-XX-1004", "type": "Car", "lane": 2, "previous_lane": 2, "movement": "Identification pending", "identified": False, "occluded": True, "time": "11:42:27"},
-        {"registration": "MH-12-7621", "type": "Car", "lane": 4, "previous_lane": 3, "movement": "Lane 3 to Lane 4", "identified": True, "occluded": False, "time": "11:42:31"},
-        {"registration": "DL-04-9187", "type": "SUV", "lane": 3, "previous_lane": 3, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:42:35"},
+        {"registration": "KA-XX-1001", "type": "Car", "lane": 2, "previous_lane": 2, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:42:23"},
+        {"registration": "KA-XX-1004", "type": "Car", "lane": 1, "previous_lane": 1, "movement": "Identification pending", "identified": False, "occluded": True, "time": "11:42:27"},
+        {"registration": "MH-12-7621", "type": "Car", "lane": 3, "previous_lane": 2, "movement": "Lane 2 to Lane 3", "identified": True, "occluded": False, "time": "11:42:31"},
+        {"registration": "DL-04-9187", "type": "SUV", "lane": 2, "previous_lane": 2, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:42:35"},
         {"registration": "GJ-18-3056", "type": "Truck", "lane": 1, "previous_lane": 1, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:42:39"},
     ],
     "MP-04": [
-        {"registration": "KA-XX-1001", "type": "Car", "lane": 3, "previous_lane": 3, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:42:41"},
-        {"registration": "KA-XX-5678", "type": "Car", "lane": 3, "previous_lane": 3, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:42:41"},
+        {"registration": "KA-XX-1001", "type": "Car", "lane": 2, "previous_lane": 2, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:42:41"},
+        {"registration": "KA-XX-5678", "type": "Car", "lane": 2, "previous_lane": 2, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:42:41"},
     ],
     "MP-05": [
-        {"registration": "KA-XX-1001", "type": "Car", "lane": 3, "previous_lane": 3, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:42:56"},
+        {"registration": "KA-XX-1001", "type": "Car", "lane": 2, "previous_lane": 2, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:42:56"},
     ],
 }
 
@@ -39,16 +39,16 @@ LIVE_VARIANTS = {
         VEHICLES["MP-03"],
         [
             {"registration": "KA-XX-1002", "type": "Truck", "lane": 1, "previous_lane": 1, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:43:01"},
-            {"registration": "KA-XX-1001", "type": "Car", "lane": 3, "previous_lane": 3, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:43:04"},
+            {"registration": "KA-XX-1001", "type": "Car", "lane": 2, "previous_lane": 2, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:43:04"},
             {"registration": "KA-XX-1003", "type": "Heavy Vehicle", "lane": 1, "previous_lane": 1, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:43:08"},
-            {"registration": "MH-12-7621", "type": "Car", "lane": 4, "previous_lane": 3, "movement": "Lane 3 to Lane 4", "identified": True, "occluded": False, "time": "11:43:11"},
-            {"registration": "DL-04-9187", "type": "SUV", "lane": 3, "previous_lane": 3, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:43:14"},
+            {"registration": "MH-12-7621", "type": "Car", "lane": 3, "previous_lane": 2, "movement": "Lane 2 to Lane 3", "identified": True, "occluded": False, "time": "11:43:11"},
+            {"registration": "DL-04-9187", "type": "SUV", "lane": 2, "previous_lane": 2, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:43:14"},
         ],
         [
-            {"registration": "KA-XX-5678", "type": "Car", "lane": 2, "previous_lane": 2, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:43:16"},
-            {"registration": "KA-XX-1004", "type": "Car", "lane": 2, "previous_lane": 2, "movement": "Identification pending", "identified": False, "occluded": True, "time": "11:43:19"},
+            {"registration": "KA-XX-5678", "type": "Car", "lane": 1, "previous_lane": 1, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:43:16"},
+            {"registration": "KA-XX-1004", "type": "Car", "lane": 1, "previous_lane": 1, "movement": "Identification pending", "identified": False, "occluded": True, "time": "11:43:19"},
             {"registration": "GJ-18-3056", "type": "Truck", "lane": 1, "previous_lane": 1, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:43:22"},
-            {"registration": "RJ-14-6620", "type": "Car", "lane": 3, "previous_lane": 3, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:43:25"},
+            {"registration": "RJ-14-6620", "type": "Car", "lane": 2, "previous_lane": 2, "movement": "Maintained lane", "identified": True, "occluded": False, "time": "11:43:25"},
         ],
     ]
 }

@@ -8,11 +8,10 @@ from lane_rules import (
 
 LANE_RULES = {
     "lanes": [lane["number"] for lane in LANE_DEFINITIONS],
-    "normal_lane": 3,
+    "normal_lane": 2,
     "left_lane": LANE_DEFINITIONS[0],
-    "middle_lane": LANE_DEFINITIONS[1],
-    "cruising_lane": LANE_DEFINITIONS[2],
-    "overtaking_lane": LANE_DEFINITIONS[3],
+    "cruising_lane": LANE_DEFINITIONS[1],
+    "overtaking_lane": LANE_DEFINITIONS[2],
     "prototype_only": True,
 }
 
@@ -64,7 +63,7 @@ def _normal_result(monitoring_point, lane_trajectory, previous_lane, current_lan
         detected_action="NORMAL DRIVING",
         overtaking_status="NORMAL DRIVING",
         violation_status="NO VIOLATION",
-        reason="Vehicle maintained a lane pattern designated for its class in the four-lane prototype model.",
+        reason="Vehicle maintained a lane pattern designated for its class in the three-lane prototype model.",
         rule="Lane designation is illustrative only; vehicle speed, signs, road context, and applicable rules are not available to this prototype.",
         movement=f"Lane {previous_lane} to Lane {current_lane}",
         violation=False,
@@ -185,7 +184,7 @@ def evaluate_lane_movement(vehicle_type, previous_lane, current_lane, monitoring
             lane_trajectory,
             previous_lane,
             current_lane,
-            "The lane number is outside the configured four-lane prototype model; no rule decision was made.",
+            "The lane number is outside the configured three-lane prototype model; no rule decision was made.",
         )
 
     points = _parse_lanes(lane_trajectory, previous_lane, current_lane)
@@ -196,7 +195,7 @@ def evaluate_lane_movement(vehicle_type, previous_lane, current_lane, monitoring
             lane_trajectory,
             previous_lane,
             current_lane,
-            "The recorded trajectory does not match the configured four-lane model or current lane; the event needs review.",
+            "The recorded trajectory does not match the configured three-lane model or current lane; the event needs review.",
         )
 
     if is_heavy_vehicle(vehicle_type):
@@ -215,15 +214,15 @@ def evaluate_lane_movement(vehicle_type, previous_lane, current_lane, monitoring
         if previous_lane == current_lane == 1:
             return _normal_result(monitoring_point, lane_trajectory, previous_lane, current_lane)
 
-    if is_emergency_vehicle(vehicle_type) and previous_lane == current_lane == 4:
+    if is_emergency_vehicle(vehicle_type) and previous_lane == current_lane == 3:
         return _normal_result(monitoring_point, lane_trajectory, previous_lane, current_lane)
 
     if not is_heavy_vehicle(vehicle_type) and not is_emergency_vehicle(vehicle_type):
-        if points == [3, 4, 3]:
+        if points == [2, 3, 2]:
             return _overtaking_completed_result(monitoring_point, lane_trajectory, previous_lane, current_lane)
-        if points == [3, 4]:
+        if points == [2, 3]:
             return _overtaking_action_result(monitoring_point, lane_trajectory, previous_lane, current_lane)
-        if points == [3, 4, 4]:
+        if points == [2, 3, 3]:
             return _needs_review_result(
                 monitoring_point,
                 lane_trajectory,
@@ -232,25 +231,17 @@ def evaluate_lane_movement(vehicle_type, previous_lane, current_lane, monitoring
                 "The vehicle remained in the overtaking lane, but measured speed and elapsed-time evidence are required before determining an OSD violation.",
             )
 
+    if previous_lane == current_lane == 1:
+        return _normal_result(monitoring_point, lane_trajectory, previous_lane, current_lane)
     if previous_lane == current_lane == 2 and not is_heavy_vehicle(vehicle_type):
         return _normal_result(monitoring_point, lane_trajectory, previous_lane, current_lane)
-    if previous_lane == current_lane == 3 and not is_heavy_vehicle(vehicle_type):
-        return _normal_result(monitoring_point, lane_trajectory, previous_lane, current_lane)
-    if previous_lane == current_lane == 4:
+    if previous_lane == current_lane == 3:
         return _needs_review_result(
             monitoring_point,
             lane_trajectory,
             previous_lane,
             current_lane,
-            "Lane 4 is marked for overtaking in the prototype model. Without evidence of the pass, elapsed time, emergency status, and road context, the observation needs review.",
-        )
-    if previous_lane == current_lane == 1:
-        return _needs_review_result(
-            monitoring_point,
-            lane_trajectory,
-            previous_lane,
-            current_lane,
-            "Lane 1 is designated for heavy/slow or exit traffic in the prototype model; vehicle speed and exit intent are unavailable, so the observation needs review.",
+            "Lane 3 is marked for overtaking in the prototype model. Without evidence of the pass, elapsed time, emergency status, and road context, the observation needs review.",
         )
 
     return _needs_review_result(

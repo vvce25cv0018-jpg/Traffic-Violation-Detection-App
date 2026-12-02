@@ -53,17 +53,52 @@ def violations():
     violations_for_page = []
     for row in violation_rows:
         violation = dict(row)
-        fine = violation["total_penalty"] if violation["challan_status"] != "CLEARED" else 0
-        violation["fine_amount"] = fine
+        if violation["challan_status"] == "CLEARED":
+            continue
+        violation["fine_amount"] = violation["total_penalty"]
         violation["toll_amount"] = 150
-        violation["payable_amount"] = 150 + fine
+        violation["payable_amount"] = 150 + violation["total_penalty"]
         violations_for_page.append(violation)
+    osd_evidence_by_violation = list_osd_violation_evidence()
+    osd_violation_count = sum(
+        1
+        for violation in violations_for_page
+        if (
+            violation["violation_status"]
+            in ("OSD VIOLATION", "OVERTAKING SIGHT DISTANCE VIOLATION")
+            or osd_evidence_by_violation.get(
+                violation["violation_id"], {}
+            ).get("evidence_type")
+            == "osd_violation"
+        )
+    )
     return render_template(
         "violations.html",
         active="violations",
         violations=violations_for_page,
-        osd_evidence_by_violation=list_osd_violation_evidence(),
+        osd_evidence_by_violation=osd_evidence_by_violation,
+        osd_violation_count=osd_violation_count,
         payment_receipts=list_payment_receipts(),
+        cleared=request.args.get("cleared") == "1",
+        payment_method="FASTag",
+    )
+
+
+@app.route("/evidence")
+def evidence_archive():
+    registration = request.args.get("registration", "").strip().upper()
+    archived_violations = [
+        row for row in list_violations()
+        if row["challan_status"] == "CLEARED"
+        and (not registration or row["registration_number"] == registration)
+    ]
+    return render_template(
+        "evidence_archive.html",
+        active="evidence",
+        registration=registration,
+        violations=archived_violations,
+        payment_receipts=list_payment_receipts(),
+        positive_record=get_positive_record(registration) if registration else None,
         cleared=request.args.get("cleared") == "1",
         payment_method="FASTag",
     )
@@ -75,7 +110,7 @@ def clear_violation_challan(violation_id):
         return redirect(url_for("violations"))
     if not record_payment_and_clear(violation_id):
         return redirect(url_for("violations"))
-    return redirect(url_for("violations", cleared="1"))
+    return redirect(url_for("evidence_archive", cleared="1"))
 
 
 @app.post("/toll-point/<violation_id>/clear")
@@ -115,12 +150,18 @@ def bill(violation_id):
 def evidence(violation_id):
     violation = get_violation(violation_id)
     if violation is None:
-        return render_template("evidence.html", active="evidence", violation=None), 404
+        return render_template(
+            "evidence.html",
+            active="evidence",
+            violation=None,
+            archive_url=url_for("evidence_archive"),
+        ), 404
     return render_template(
         "evidence.html",
         active="evidence",
         violation=violation,
         osd_evidence=get_osd_violation_evidence(violation_id),
+        archive_url=url_for("evidence_archive"),
     )
 
 
@@ -147,6 +188,7 @@ def toll_point():
         registration=registration,
         records=records,
         challan=challan,
+        positive_record=get_positive_record(registration) if registration else None,
         cleared=request.args.get("cleared") == "1",
         payment_method="FASTag",
     )
@@ -206,8 +248,8 @@ def evaluate():
     payload = request.get_json(silent=True) or {}
     result = evaluate_lane_movement(
         vehicle_type=payload.get("vehicle_type", "Car"),
-        previous_lane=payload.get("previous_lane", 3),
-        current_lane=payload.get("current_lane", 3),
+        previous_lane=payload.get("previous_lane", 2),
+        current_lane=payload.get("current_lane", 2),
         monitoring_point=payload.get("monitoring_point", "MP-03"),
         identified=bool(payload.get("identified", True)),
         occluded=bool(payload.get("occluded", False)),

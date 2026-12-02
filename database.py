@@ -1,5 +1,6 @@
 import sqlite3
 import json
+import re
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -14,6 +15,68 @@ def get_connection():
     connection = sqlite3.connect(DATABASE_PATH)
     connection.row_factory = sqlite3.Row
     return connection
+
+
+def _map_legacy_lane(value):
+    try:
+        lane = int(value)
+    except (TypeError, ValueError):
+        return value
+    return {1: 1, 2: 1, 3: 2, 4: 3}.get(lane, lane)
+
+
+def _migrate_lane_layout(connection):
+    if connection.execute("PRAGMA user_version").fetchone()[0] >= 1:
+        return
+
+    rows = connection.execute(
+        "SELECT violation_id, previous_lane, current_lane, lane_trajectory, violation_description FROM violations"
+    ).fetchall()
+    for row in rows:
+        trajectory_parts = str(row["lane_trajectory"]).split("->")
+        lane_trajectory = row["lane_trajectory"]
+        if all(part.strip().isdigit() for part in trajectory_parts):
+            lane_trajectory = "->".join(
+                str(_map_legacy_lane(part.strip())) for part in trajectory_parts
+            )
+        description = re.sub(
+            r"\b(Lane\s+)([1-4])\b",
+            lambda match: f"{match.group(1)}{_map_legacy_lane(match.group(2))}",
+            row["violation_description"],
+            flags=re.IGNORECASE,
+        )
+        connection.execute(
+            """UPDATE violations
+            SET previous_lane = ?, current_lane = ?, lane_trajectory = ?,
+                violation_description = ?
+            WHERE violation_id = ?""",
+            (
+                _map_legacy_lane(row["previous_lane"]),
+                _map_legacy_lane(row["current_lane"]),
+                lane_trajectory,
+                description,
+                row["violation_id"],
+            ),
+        )
+
+    evidence_rows = connection.execute(
+        "SELECT violation_id, evidence_json FROM osd_violation_evidence"
+    ).fetchall()
+    for row in evidence_rows:
+        evidence = json.loads(row["evidence_json"])
+        for key in ("original_lane", "overtaking_lane", "overtaken_vehicle_lane"):
+            if key not in evidence:
+                continue
+            old_lane = evidence[key]
+            mapped_lane = _map_legacy_lane(old_lane)
+            evidence[key] = str(mapped_lane) if isinstance(old_lane, str) and str(mapped_lane).isdigit() else mapped_lane
+        connection.execute(
+            "UPDATE osd_violation_evidence SET evidence_json = ? WHERE violation_id = ?",
+            (json.dumps(evidence, ensure_ascii=True), row["violation_id"]),
+        )
+
+    connection.execute("DELETE FROM active_overtakes")
+    connection.execute("PRAGMA user_version = 1")
 
 
 def _align_demo_receipt_times(connection):
@@ -199,6 +262,8 @@ def init_db():
             )
             connection.commit()
             _align_demo_receipt_times(connection)
+            _migrate_lane_layout(connection)
+            connection.commit()
             return
 
         columns = [row[1] for row in connection.execute("PRAGMA table_info(violations)")]
@@ -238,8 +303,8 @@ def init_db():
                 vehicle_type = row["vehicle_type"] if "vehicle_type" in keys else "Car"
                 monitoring_point = row["monitoring_point"] if "monitoring_point" in keys else "MP-03"
                 recorded_at = row["recorded_at"] if "recorded_at" in keys else datetime.now().strftime("%d/%m/%Y %H:%M:%S")
-                previous_lane = int(row["previous_lane"] if "previous_lane" in keys else row.get("from_lane", 2))
-                current_lane = int(row["current_lane"] if "current_lane" in keys else row.get("to_lane", 3))
+                previous_lane = int(row["previous_lane"] if "previous_lane" in keys else row.get("from_lane", 1))
+                current_lane = int(row["current_lane"] if "current_lane" in keys else row.get("to_lane", 2))
                 lane_trajectory = row["lane_trajectory"] if "lane_trajectory" in keys else f"{previous_lane}->{current_lane}"
 
                 detected_action = row["detected_action"] if "detected_action" in keys else "LANE DISCIPLINE VIOLATION"
@@ -326,6 +391,7 @@ def init_db():
             )
 
         _align_demo_receipt_times(connection)
+        _migrate_lane_layout(connection)
         connection.commit()
 
 
@@ -348,7 +414,7 @@ def seed_demo_data(force=False):
         bad_row = False
         required_ids = {"V001", "V002", "V003"}
         current_ids = {row["violation_id"] for row in rows}
-        if current_ids != required_ids:
+        if not required_ids.issubset(current_ids):
             bad_row = True
         for row in rows:
             if row["violation_status"] in ("NO VIOLATION", "NEEDS REVIEW"):
@@ -375,10 +441,43 @@ def seed_demo_data(force=False):
             connection.execute("DELETE FROM violations")
 
         records = [
-            ("V001", "MH-12-7621", "Car", "MP-03", "08/09/2026 12:01:02", 3, 4, "3->4->4", "LANE VIOLATION", "LANE RETENTION", "LANE DISCIPLINE VIOLATION", 1, 500, 500, "GENERATED", "/static/evidence/V001.svg", "CAM-01", "MP-03", "Vehicle changed to Lane 4 and remained there instead of returning to Lane 3 after completing the pass."),
-            ("V002", "TN-22-1908", "Truck", "MP-01", "08/09/2026 12:06:18", 1, 2, "1->2->2", "OVERTAKING ACTION", "UNSAFE OVERTAKING", "OVERTAKING VIOLATION", 1, 750, 750, "GENERATED", "/static/evidence/V002.svg", "CAM-04", "MP-01", "Heavy vehicle moved into the overtaking lane and did not complete a safe return to its designated lane."),
-            ("V003", "KA-05-7314", "SUV", "MP-04", "08/09/2026 12:11:42", 3, 4, "3->4", "OVERTAKING VIOLATION", "OSD TIME EXCEEDED", "OVERTAKING SIGHT DISTANCE VIOLATION", 1, 1000, 1000, "GENERATED", "/static/evidence/V003.svg", "CAM-03", "MP-04", "Vehicle exceeded the permitted overtaking time and travelled beyond the sight-distance limit for the recorded road speed."),
+            ("V001", "MH-12-7621", "Car", "MP-03", "08/09/2026 12:01:02", 2, 3, "2->3->3", "LANE VIOLATION", "LANE RETENTION", "LANE DISCIPLINE VIOLATION", 1, 500, 500, "GENERATED", "/static/evidence/V001.svg", "CAM-01", "MP-03", "Vehicle changed to Lane 3 and remained there instead of returning to Lane 2 after completing the pass."),
+            ("V002", "TN-22-1908", "Truck", "MP-01", "08/09/2026 12:06:18", 1, 2, "1->2->2", "OVERTAKING ACTION", "UNSAFE OVERTAKING", "OVERTAKING VIOLATION", 1, 750, 750, "GENERATED", "/static/evidence/V002.svg", "CAM-04", "MP-01", "Heavy vehicle moved from the combined Lane 1 into Lane 2 to pass and did not return to Lane 1."),
+            ("V003", "KA-05-7314", "SUV", "MP-04", "08/09/2026 12:11:42", 2, 3, "2->3", "OVERTAKING VIOLATION", "OSD TIME EXCEEDED", "OVERTAKING SIGHT DISTANCE VIOLATION", 1, 1000, 1000, "GENERATED", "/static/evidence/V003.svg", "CAM-03", "MP-04", "Vehicle exceeded the permitted overtaking time and travelled beyond the sight-distance limit for the recorded road speed."),
         ]
+        demo_four = connection.execute(
+            "SELECT violation_id FROM violations WHERE registration_number = ?",
+            ("GJ-18-6240",),
+        ).fetchone()
+        if demo_four is None:
+            next_number = connection.execute(
+                "SELECT COALESCE(MAX(CAST(SUBSTR(violation_id, 2) AS INTEGER)), 0) + 1 FROM violations"
+            ).fetchone()[0]
+            next_number = max(next_number, 4)
+            evidence_number = next_number if next_number <= 7 else 4
+            records.append(
+                (
+                    f"V{next_number:03d}",
+                    "GJ-18-6240",
+                    "Car",
+                    "MP-02",
+                    datetime.now().strftime("%d/%m/%Y %H:%M:%S"),
+                    2,
+                    3,
+                    "2->3->3",
+                    "LANE VIOLATION",
+                    "LANE RETENTION",
+                    "LANE DISCIPLINE VIOLATION",
+                    1,
+                    500,
+                    500,
+                    "GENERATED",
+                    f"/static/evidence/V{evidence_number:03d}.svg",
+                    "CAM-02",
+                    "MP-02",
+                    "Vehicle changed to Lane 3 to overtake but remained there instead of returning to Lane 2.",
+                )
+            )
 
         connection.executemany(
             """INSERT OR IGNORE INTO violations VALUES
@@ -394,6 +493,43 @@ def seed_demo_data(force=False):
                 for record in records
             ],
         )
+        osd_demo_registration = "KA-09-4321"
+        osd_demo = connection.execute(
+            "SELECT violation_id FROM violations WHERE registration_number = ?",
+            (osd_demo_registration,),
+        ).fetchone()
+        observed_at = datetime.now()
+        elapsed_time_s = 15.0
+        vehicle_speed_kmh = 40
+        estimated_distance_m = round(vehicle_speed_kmh * 1000 / 3600 * elapsed_time_s, 1)
+        if osd_demo is None:
+            next_number = connection.execute(
+                "SELECT COALESCE(MAX(CAST(SUBSTR(violation_id, 2) AS INTEGER)), 0) + 1 FROM violations"
+            ).fetchone()[0]
+            osd_demo_id = f"V{next_number:03d}"
+            osd_demo_description = (
+                "Vehicle remained in Lane 3 for 15.0 seconds, exceeding the permitted "
+                "9.0-second overtaking time at 40 km/h; estimated OSD travelled was "
+                "166.7 m against the 165 m reference."
+            )
+            connection.execute(
+                """INSERT INTO violations VALUES (
+                    ?, ?, 'Car', 'MP-02', ?, 3, 3, '2->3->3',
+                    'OVERTAKING TIME EXCEEDED', 'OVERTAKING TIME EXCEEDED',
+                    'OSD VIOLATION', 1, 1000, 1000, 'GENERATED',
+                    '/static/evidence/osd-violation-example.svg',
+                    'CAM-02', 'MP-02', ?
+                )""",
+                (
+                    osd_demo_id,
+                    osd_demo_registration,
+                    observed_at.strftime("%d/%m/%Y %H:%M:%S"),
+                    osd_demo_description,
+                ),
+            )
+        else:
+            osd_demo_id = osd_demo["violation_id"]
+
         evidence_entries = [
             (
                 "V001",
@@ -402,9 +538,9 @@ def seed_demo_data(force=False):
                     "registration_number": "MH-12-7621",
                     "overtaken_vehicle_type": "SUV",
                     "overtaken_vehicle_registration": "DL-04-9187",
-                    "overtaken_vehicle_lane": "3",
-                    "original_lane": 3,
-                    "overtaking_lane": 4,
+                    "overtaken_vehicle_lane": "2",
+                    "original_lane": 2,
+                    "overtaking_lane": 3,
                     "camera_id": "CAM-01",
                 },
             ),
@@ -428,9 +564,9 @@ def seed_demo_data(force=False):
                     "registration_number": "KA-05-7314",
                     "overtaken_vehicle_type": "Car",
                     "overtaken_vehicle_registration": "KA-XX-1001",
-                    "overtaken_vehicle_lane": "3",
-                    "original_lane": 3,
-                    "overtaking_lane": 4,
+                    "overtaken_vehicle_lane": "2",
+                    "original_lane": 2,
+                    "overtaking_lane": 3,
                     "road_type": "National highway - eight-lane divided road",
                     "elapsed_time_s": 18.40,
                     "permitted_overtaking_time_s": 12.00,
@@ -450,6 +586,56 @@ def seed_demo_data(force=False):
                 for violation_id, evidence in evidence_entries
             ],
         )
+        osd_demo_evidence = {
+            "evidence_type": "osd_violation",
+            "event_type": "OSD overtaking-time exceedance",
+            "registration_number": osd_demo_registration,
+            "road_type": "National highway - eight-lane divided road",
+            "vehicle_speed_kmh": vehicle_speed_kmh,
+            "original_lane": 2,
+            "overtaking_lane": 3,
+            "elapsed_time_s": elapsed_time_s,
+            "permitted_overtaking_time_s": 9.0,
+            "permitted_osd_m": 165,
+            "distance_in_overtaking_lane_m": estimated_distance_m,
+            "distance_basis": "Estimated as recorded entry speed × elapsed time; assumes constant speed.",
+            "overtake_started_at": (observed_at - timedelta(seconds=elapsed_time_s)).strftime(
+                "%d/%m/%Y %H:%M:%S"
+            ),
+            "exceedance_observed_at": observed_at.strftime("%d/%m/%Y %H:%M:%S"),
+            "overtaken_vehicle_registration": "KA-XX-5678",
+            "overtaken_vehicle_type": "Car",
+            "overtaken_vehicle_lane": "2",
+            "camera_id": "CAM-02",
+        }
+        connection.execute(
+            "INSERT OR IGNORE INTO osd_violation_evidence (violation_id, evidence_json) VALUES (?, ?)",
+            (osd_demo_id, json.dumps(osd_demo_evidence, ensure_ascii=True)),
+        )
+        demo_four = connection.execute(
+            "SELECT violation_id FROM violations WHERE registration_number = ?",
+            ("GJ-18-6240",),
+        ).fetchone()
+        if demo_four:
+            connection.execute(
+                "INSERT OR REPLACE INTO osd_violation_evidence (violation_id, evidence_json) VALUES (?, ?)",
+                (
+                    demo_four["violation_id"],
+                    json.dumps(
+                        {
+                            "evidence_type": "lane_violation",
+                            "registration_number": "GJ-18-6240",
+                            "overtaken_vehicle_type": "Car",
+                            "overtaken_vehicle_registration": "DL-04-9187",
+                            "overtaken_vehicle_lane": "2",
+                            "original_lane": 2,
+                            "overtaking_lane": 3,
+                            "camera_id": "CAM-02",
+                        },
+                        ensure_ascii=True,
+                    ),
+                ),
+            )
         connection.commit()
 
 
@@ -581,11 +767,11 @@ def list_payment_receipts():
 def generate_live_violation():
     slot = int(time.time() // 10)
     examples = (
-        ("UP-16-4820", "Car", "MP-02", 3, 4, "3->4->4", "Vehicle remained in the overtaking lane after an observed pass in the prototype model."),
-        ("KA-05-7314", "SUV", "MP-04", 3, 4, "3->4->4", "Vehicle remained in the overtaking lane after an observed pass in the prototype model."),
+        ("UP-16-4820", "Car", "MP-02", 2, 3, "2->3->3", "Vehicle remained in the overtaking lane after an observed pass in the prototype model."),
+        ("KA-05-7314", "SUV", "MP-04", 2, 3, "2->3->3", "Vehicle remained in the overtaking lane after an observed pass in the prototype model."),
         ("TN-22-1908", "Truck", "MP-01", 1, 2, "1->2->2", "Heavy vehicle remained in Lane 2 after the brief passing manoeuvre in the prototype model."),
-        ("HR-26-6041", "Car", "MP-03", 3, 4, "3->4->4", "Vehicle remained in the overtaking lane after an observed pass in the prototype model."),
-        ("MH-20-4472", "Car", "MP-03", 3, 4, "3->4->4", "Vehicle remained in the overtaking lane after an observed pass in the prototype model."),
+        ("HR-26-6041", "Car", "MP-03", 2, 3, "2->3->3", "Vehicle remained in the overtaking lane after an observed pass in the prototype model."),
+        ("MH-20-4472", "Car", "MP-03", 2, 3, "2->3->3", "Vehicle remained in the overtaking lane after an observed pass in the prototype model."),
         ("AP-09-8365", "Truck", "MP-02", 1, 2, "1->2->2", "Heavy vehicle remained in Lane 2 after the brief passing manoeuvre in the prototype model."),
     )
     registration, vehicle_type, point, previous_lane, current_lane, trajectory, description = examples[slot % len(examples)]

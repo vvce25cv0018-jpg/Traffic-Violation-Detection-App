@@ -4,14 +4,14 @@ An academic Flask and SQLite prototype for demonstrating overhead gantry camera 
 
 ## Features
 
-- Overhead gantry visualization with four lanes and monitoring zones.
+- Overhead gantry visualization with three lanes and monitoring zones.
 - Simulated monitoring points MP-01 through MP-04.
 - Simulated vehicle detection, vehicle type classification, lane state, and movement history.
 - Smooth, illustrative vehicle movement within the displayed lane on the dashboard and live monitoring view, with reduced-motion support.
 - Dashboard and monitoring lane positions are clearly labeled as simulated demo data, not live tracking or official lane assignments.
-- Consistent four-lane prototype model across monitoring, lane labels, demo observations, and movement evaluation; the model is explicitly unverified and not official guidance.
+- Consistent three-lane prototype model across monitoring, lane labels, demo observations, and movement evaluation; the model is explicitly unverified and not official guidance.
 - HSRP/ANPR-style registration lookup.
-- Four-lane movement evaluation for cruising, heavy-vehicle passing, and the overtaking lane; ambiguous movements remain under review.
+- Three-lane movement evaluation for cruising, heavy-vehicle passing, and the overtaking lane; ambiguous movements remain under review.
 - Evidence-linked violation records stored in SQLite.
 - Explicit handling for temporary vehicle or plate occlusion: no violation is generated when identity is unreliable.
 - Authorized toll-point demonstration with proposed/simulated settlement status.
@@ -44,7 +44,7 @@ Open http://127.0.0.1:5000 in a browser.
 - `detection.py`: simulated monitoring points and vehicles.
 - `anpr.py`: simulated HSRP/ANPR directory.
 - `lane_detection.py`: lane movement and section-rule evaluation.
-- `lane_rules.py`: shared four-lane prototype designations and vehicle-class labels.
+- `lane_rules.py`: shared three-lane prototype designations and vehicle-class labels.
 - `overtaking_sight_distance.py`: plain-terrain road-class speeds and the supplied OSD lookup table.
 - `violation.py`: evidence-linked violation persistence.
 - `templates/`: dashboard, monitoring, violations, evidence, toll point, and vehicle record pages.
@@ -53,7 +53,11 @@ Open http://127.0.0.1:5000 in a browser.
 
 ## Demonstration workflow
 
-Select a monitoring point from the dashboard to view detected vehicles. The system presents registration, type, current lane designation, previous lane, movement, and identification state using the four-lane prototype model. A lane change is evaluated against the illustrative lane roles and vehicle category; ambiguous movements remain under review. These demo observations and outcomes are not official lane assignments or determinations. The seeded Truck record `KA-XX-1234` demonstrates evidence and toll-point lookup. Search `KA-XX-1001` on Vehicle Records to see a five-point consistent lane history and the `+25` Prototype Reward tier.
+Select a monitoring point from the dashboard to view detected vehicles. The system presents registration, type, current lane designation, previous lane, movement, and identification state using the three-lane prototype model. Former Lanes 1 and 2 are combined as Lane 1; former Lane 3 becomes the cruising Lane 2; and former Lane 4 becomes the overtaking Lane 3. Passenger vehicles use Lane 2 → Lane 3 → Lane 2 to overtake; heavy vehicles may briefly pass from Lane 1 into Lane 2 and return. A lane change is evaluated against these illustrative lane roles and vehicle category; ambiguous movements remain under review. These demo observations and outcomes are not official lane assignments or determinations. The seeded Truck record `KA-XX-1234` demonstrates evidence and toll-point lookup. Search `KA-XX-1001` on Vehicle Records to see a five-point consistent lane history and the `+25` Prototype Reward tier.
+
+On startup, the SQLite migration converts previously saved lane numbers, trajectories, descriptions, and OSD lane evidence to this three-lane mapping. Cleared statuses and payment receipts are retained; active timed-overtaking sessions are reset.
+
+The seeded OSD example is `KA-09-4321`: 40 km/h observed for 15 seconds in Lane 3, beyond the 9-second manoeuvre limit and with an estimated 166.7 m travelled against the 165 m reference.
 
 Positive rewards are academic demonstration values only. They are based only on reliable observations with no applicable lane-use violation; occluded observations are excluded and do not count as positive or negative events. This is not a government reward scheme.
 
@@ -63,7 +67,7 @@ Open **Authorized Toll Point**, enter `KA-XX-1234`, and select **Check record**.
 
 ## Lane-use guide
 
-The navigation's **Lane-use guide** presents the supplied four-lane prototype chart for heavy/slow vehicles, cargo and passenger traffic, cruising traffic, and overtaking. It also summarizes the supplied plain-terrain overtaking sight distance (OSD) reference. Lane designations are used consistently in the simulator's labels and illustrative movement evaluation. The model is unverified, not official government guidance, and cannot establish real-world compliance; ambiguous movements remain under review. Actual lane use must be determined from applicable current rules and road signage.
+The navigation's **Lane-use guide** presents the merged three-lane prototype chart: combined heavy/cargo traffic in Lane 1, cruising in Lane 2, and overtaking in Lane 3. It also summarizes the supplied plain-terrain overtaking sight distance (OSD) reference. Lane designations are used consistently in the simulator's labels and illustrative movement evaluation. The model is unverified, not official government guidance, and cannot establish real-world compliance; ambiguous movements remain under review. Actual lane use must be determined from applicable current rules and road signage.
 
 ## Plain-terrain OSD reference
 

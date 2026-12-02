@@ -1,0 +1,50 @@
+.safe-overtaking-example {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.8fr);
+  margin: 18px 0;
+  overflow: hidden;
+}
+
+.safe-overtaking-visual {
+  min-width: 0;
+  background: #edf3f0;
+}
+
+.safe-overtaking-visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.safe-overtaking-copy {
+  align-self: center;
+  padding: 22px;
+}
+
+.safe-overtaking-copy h2 {
+  margin: 7px 0;
+  font: 600 24px 'Barlow Condensed';
+  text-transform: uppercase;
+}
+
+.safe-overtaking-copy p,
+.safe-overtaking-copy small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.safe-overtaking-copy p {
+  margin: 8px 0 14px;
+}
+
+.safe-overtaking-copy small {
+  display: block;
+  margin-top: 12px;
+}
+
+@media (max-width: 760px) {
+  .safe-overtaking-example {
+    grid-template-columns: 1fr;
+  }
+}
