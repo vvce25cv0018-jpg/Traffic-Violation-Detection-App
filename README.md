@@ -5,6 +5,7 @@ An academic Flask and SQLite prototype for demonstrating overhead gantry camera 
 ## Features
 
 - Overhead gantry visualization with three lanes and monitoring zones.
+- One elevated wide-view camera is shown at each gantry, covering all monitored lanes.
 - Simulated monitoring points MP-01 through MP-04.
 - Simulated vehicle detection, vehicle type classification, lane state, and movement history.
 - Smooth, illustrative vehicle movement within the displayed lane on the dashboard and live monitoring view, with reduced-motion support.

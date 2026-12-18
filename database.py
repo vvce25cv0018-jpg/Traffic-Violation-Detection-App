@@ -442,8 +442,8 @@ def seed_demo_data(force=False):
 
         records = [
             ("V001", "MH-12-7621", "Car", "MP-03", "08/09/2026 12:01:02", 2, 3, "2->3->3", "LANE VIOLATION", "LANE RETENTION", "LANE DISCIPLINE VIOLATION", 1, 500, 500, "GENERATED", "/static/evidence/V001.svg", "CAM-01", "MP-03", "Vehicle changed to Lane 3 and remained there instead of returning to Lane 2 after completing the pass."),
-            ("V002", "TN-22-1908", "Truck", "MP-01", "08/09/2026 12:06:18", 1, 2, "1->2->2", "OVERTAKING ACTION", "UNSAFE OVERTAKING", "OVERTAKING VIOLATION", 1, 750, 750, "GENERATED", "/static/evidence/V002.svg", "CAM-04", "MP-01", "Heavy vehicle moved from the combined Lane 1 into Lane 2 to pass and did not return to Lane 1."),
-            ("V003", "KA-05-7314", "SUV", "MP-04", "08/09/2026 12:11:42", 2, 3, "2->3", "OVERTAKING VIOLATION", "OSD TIME EXCEEDED", "OVERTAKING SIGHT DISTANCE VIOLATION", 1, 1000, 1000, "GENERATED", "/static/evidence/V003.svg", "CAM-03", "MP-04", "Vehicle exceeded the permitted overtaking time and travelled beyond the sight-distance limit for the recorded road speed."),
+            ("V002", "TN-22-1908", "Truck", "MP-01", "08/09/2026 12:06:18", 1, 2, "1->2->2", "OVERTAKING ACTION", "UNSAFE OVERTAKING", "OVERTAKING VIOLATION", 1, 750, 750, "GENERATED", "/static/evidence/V002.svg", "CAM-01", "MP-01", "Heavy vehicle moved from the combined Lane 1 into Lane 2 to pass and did not return to Lane 1."),
+            ("V003", "KA-05-7314", "SUV", "MP-04", "08/09/2026 12:11:42", 2, 3, "2->3", "OVERTAKING VIOLATION", "OSD TIME EXCEEDED", "OVERTAKING SIGHT DISTANCE VIOLATION", 1, 1000, 1000, "GENERATED", "/static/evidence/V003.svg", "CAM-01", "MP-04", "Vehicle exceeded the permitted overtaking time and travelled beyond the sight-distance limit for the recorded road speed."),
         ]
         demo_four = connection.execute(
             "SELECT violation_id FROM violations WHERE registration_number = ?",
@@ -473,7 +473,7 @@ def seed_demo_data(force=False):
                     500,
                     "GENERATED",
                     f"/static/evidence/V{evidence_number:03d}.svg",
-                    "CAM-02",
+                    "CAM-01",
                     "MP-02",
                     "Vehicle changed to Lane 3 to overtake but remained there instead of returning to Lane 2.",
                 )
@@ -518,7 +518,7 @@ def seed_demo_data(force=False):
                     'OVERTAKING TIME EXCEEDED', 'OVERTAKING TIME EXCEEDED',
                     'OSD VIOLATION', 1, 1000, 1000, 'GENERATED',
                     '/static/evidence/osd-violation-example.svg',
-                    'CAM-02', 'MP-02', ?
+                    'CAM-01', 'MP-02', ?
                 )""",
                 (
                     osd_demo_id,
@@ -554,7 +554,7 @@ def seed_demo_data(force=False):
                     "overtaken_vehicle_lane": "1",
                     "original_lane": 1,
                     "overtaking_lane": 2,
-                    "camera_id": "CAM-04",
+                    "camera_id": "CAM-01",
                 },
             ),
             (
@@ -575,7 +575,7 @@ def seed_demo_data(force=False):
                     "distance_basis": "Entry speed 40 km/h assumed constant for elapsed time",
                     "overtake_started_at": "08/09/2026 12:11:42",
                     "exceedance_observed_at": "08/09/2026 12:12:00",
-                    "camera_id": "CAM-03",
+                    "camera_id": "CAM-01",
                 },
             ),
         ]
@@ -606,7 +606,7 @@ def seed_demo_data(force=False):
             "overtaken_vehicle_registration": "KA-XX-5678",
             "overtaken_vehicle_type": "Car",
             "overtaken_vehicle_lane": "2",
-            "camera_id": "CAM-02",
+            "camera_id": "CAM-01",
         }
         connection.execute(
             "INSERT OR IGNORE INTO osd_violation_evidence (violation_id, evidence_json) VALUES (?, ?)",
@@ -630,7 +630,7 @@ def seed_demo_data(force=False):
                             "overtaken_vehicle_lane": "2",
                             "original_lane": 2,
                             "overtaking_lane": 3,
-                            "camera_id": "CAM-02",
+                            "camera_id": "CAM-01",
                         },
                         ensure_ascii=True,
                     ),
